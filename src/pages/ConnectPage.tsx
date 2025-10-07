@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useAuth } from '../lib/hooks/useAuth';
-import { Lock, Shield, Key, Zap } from 'lucide-react';
 
 export const ConnectPage: React.FC = () => {
   const { isAuthenticated } = useAuth();
