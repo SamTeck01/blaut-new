@@ -1,6 +1,6 @@
 import React from 'react';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon, Shield01Icon } from '@hugeicons/core-free-icons';
+import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon } from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
 import { FrequentFolders } from './FrequentFolders';
 
@@ -18,10 +18,10 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, active, onClick,
     onClick={onClick}
     className={`w-full flex items-center gap-3 cursor-pointer ${collapsed ? 'px-4 justify-start' : 'px-4'} py-2.5 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer hover:border-r-2 ${
       active
-        ? 'bg-primary/10 text-primary border-r-2 border-primary'
+        ? 'bg-primary/10 text-primary border-r-2 !border-r-primary'
         : danger
-        ? 'text-destructive hover:bg-destructive/10'
-        : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground '
+        ? 'text-destructive hover:bg-destructive/10 hover:!border-r-destructive'
+        : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground hover:!border-r-primary'
     } ${collapsed ? 'justify-center' : ''}`}
     title={collapsed ? label : undefined}
   >
@@ -60,7 +60,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { icon: Share08Icon, label: 'Shared with Me', section: 'shared' },
     { icon: Alert01Icon, label: 'Emergency Access', section: 'emergency' },
     { icon: Delete02Icon, label: 'Trash', section: 'trash'},
-    { icon: Shield01Icon, label: 'Emergency Responder', section: 'emergency-responder' },
   ];
 
   const bottomNavItems = [

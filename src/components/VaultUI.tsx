@@ -259,7 +259,7 @@ export const VaultUI: React.FC = () => {
     <>
       <Header title="My Vault" showSearch={true} />
 
-      <main className="flex-1 overflow-y-auto p-8 bg-background">
+      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
         {/* Action Buttons & Stats */}
         <div className="flex items-center gap-4 mb-8 flex-wrap">
           {/* Upload Button */}

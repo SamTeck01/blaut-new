@@ -5,8 +5,8 @@ import { ConnectPage } from './pages/ConnectPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { VaultUI } from './components/VaultUI';
 import { SharedWithMe } from './components/SharedWithMe';
-import { EmergencyAccess } from './components/EmergencyAccess';
-import { EmergencyResponderView } from './components/EmergencyResponderView';
+import { NewEmergencyAccess } from './components/NewEmergencyAccess';
+import { EmergencyAccessLearnPage } from './pages/EmergencyAccessLearnPage';
 
 function App() {
   return (
@@ -25,8 +25,8 @@ function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="vault" element={<VaultUI />} />
           <Route path="shared" element={<SharedWithMe />} />
-          <Route path="emergency" element={<EmergencyAccess />} />
-          <Route path="emergency-responder" element={<EmergencyResponderView />} />
+          <Route path="emergency" element={<NewEmergencyAccess />} />
+          <Route path="emergency/learn" element={<EmergencyAccessLearnPage />} />
         </Route>
       </Routes>
     </Router>

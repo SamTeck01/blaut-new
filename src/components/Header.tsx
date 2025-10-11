@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ title = 'Home', showSearch = tru
 
   return (
     <>
-    <header className="bg-background ps-2 md:px-18 py-4 pt-6">
+    <header className="sticky top-0 z-20 bg-background ps-2 px-18 py-0 md:ps-14 md:py-2 lg:pt-3 border-b border-border">
       <div className="flex items-center justify-between gap-5">
         <div className="flex items-center gap-4 w-full">
           <h1 className="text-xl font-semibold text-foreground ml-16 lg:ml-0 overflow-ellipsis whitespace-nowrap">{title}</h1>

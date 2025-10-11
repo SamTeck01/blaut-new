@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { useFileUpload, useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
@@ -24,7 +24,7 @@ import {
   Add01Icon
 } from '@hugeicons/core-free-icons';
 import { Header } from './Header';
-import { CreateModal, ShareModal, FileActionsDropdown, RenameModal } from './modals';
+import { CreateModal, ShareModal, FileActionsDropdown, RenameModal, WelcomeModal } from './modals';
 
 // Utility function
 const formatFileSize = (bytes: number): string => {
@@ -51,8 +51,26 @@ export const DashboardUI: React.FC = () => {
   const [dropdownPosition, setDropdownPosition] = useState<{top: number, left: number}>({top: 0, left: 0});
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [renameItem, setRenameItem] = useState<{type: 'file' | 'folder', id: string, name: string} | null>(null);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   
   const createButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Show welcome modal on first visit after connecting wallet
+  useEffect(() => {
+    if (address) {
+      const hasSeenWelcome = localStorage.getItem(`blault_welcome_${address}`);
+      if (!hasSeenWelcome) {
+        setShowWelcomeModal(true);
+      }
+    }
+  }, [address]);
+
+  const handleCloseWelcome = () => {
+    if (address) {
+      localStorage.setItem(`blault_welcome_${address}`, 'true');
+    }
+    setShowWelcomeModal(false);
+  };
 
   // Get files from vault and folders from folder manager
   const allFiles = files || [];
@@ -244,7 +262,7 @@ export const DashboardUI: React.FC = () => {
     <>
       <Header title="Home" showSearch={true} />
 
-      <main className="flex-1 overflow-y-auto p-8 px-18 bg-background">
+      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
         {/* Action Buttons & Stats */}
         <div className="flex items-center gap-4 mb-8 flex-wrap">
           {/* Upload Button */}
@@ -868,6 +886,12 @@ export const DashboardUI: React.FC = () => {
         itemType={renameItem?.type || 'file'}
         currentName={renameItem?.name || ''}
         onRename={handleRename}
+      />
+
+      {/* Welcome Modal */}
+      <WelcomeModal
+        isOpen={showWelcomeModal}
+        onClose={handleCloseWelcome}
       />
     </>
   );

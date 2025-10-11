@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  FolderSecurityIcon, 
   File01Icon,
   CheckmarkCircle02Icon,
   Cancel01Icon,
   Loading03Icon,
-  Alert01Icon,
   ViewIcon,
-  ViewOffSlashIcon
+  ViewOffSlashIcon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useEmergencyAccess } from '../lib/hooks/useEmergencyAccess';
@@ -141,40 +139,10 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
 
 
   return (
-    <div className="bg-card rounded-lg border border-border p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <Icon icon={FolderSecurityIcon} className="w-6 h-6 text-blue-500" />
-          <div>
-            <h3 className="text-xl font-semibold text-foreground">
-              Emergency File Access
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              Choose which files emergency responders can access
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Info Banner */}
-      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
-        <div className="flex items-start gap-3">
-          <Icon icon={Alert01Icon} className="w-5 h-5 text-blue-600 mt-0.5" />
-          <div className="text-sm text-blue-800 dark:text-blue-200">
-            <p className="font-medium mb-1">How Emergency File Access Works:</p>
-            <ul className="list-disc list-inside space-y-1 text-xs">
-              <li>Mark specific files as "emergency accessible"</li>
-              <li>Only these files will be available to your emergency responders</li>
-              <li>Emergency responders cannot access your entire vault</li>
-              <li>You can add/remove emergency access at any time</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {/* Message */}
       {message && (
-        <div className={`rounded-lg border p-4 mb-4 ${
+        <div className={`rounded-lg border p-4 ${
           message.type === 'success' 
             ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-200' 
             : 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200'
@@ -190,30 +158,41 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
         </div>
       )}
 
-      {/* Files List */}
+      {/* Files Table */}
       {loading ? (
-        <div className="text-center py-8">
-          <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
+        <div className="text-center py-12">
+          <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-primary" />
           <p className="text-muted-foreground">Loading your files...</p>
         </div>
       ) : files.length === 0 ? (
-        <div className="text-center py-8 text-muted-foreground">
+        <div className="text-center py-12 text-muted-foreground">
           <Icon icon={File01Icon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
-          <p>No files available for emergency access</p>
+          <p className="font-medium mb-2">No files available for emergency access</p>
           <p className="text-sm">Upload some files first to manage emergency access</p>
         </div>
       ) : (
-        <div className="space-y-3">
-          {files.map((file) => (
-            <EmergencyFileItem
-              key={file.id}
-              file={file}
-              onToggle={handleToggleEmergencyAccess}
-              isProcessing={processingFiles.has(file.id)}
-              formatFileSize={formatFileSize}
-              formatDate={formatDate}
-            />
-          ))}
+        <div className="bg-card rounded-lg border border-border overflow-hidden">
+          {/* Table Header */}
+          <div className="grid grid-cols-[1fr_150px_100px_80px] gap-4 px-6 py-3 bg-muted/30 border-b border-border text-sm font-medium text-muted-foreground">
+            <div>File name</div>
+            <div>Date added</div>
+            <div>Size</div>
+            <div>Action</div>
+          </div>
+
+          {/* Table Body */}
+          <div className="divide-y divide-border">
+            {files.map((file) => (
+              <EmergencyFileItem
+                key={file.id}
+                file={file}
+                onToggle={handleToggleEmergencyAccess}
+                isProcessing={processingFiles.has(file.id)}
+                formatFileSize={formatFileSize}
+                formatDate={formatDate}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -231,59 +210,75 @@ interface EmergencyFileItemProps {
 const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
   file,
   onToggle,
-  isProcessing,
   formatFileSize,
   formatDate
 }) => {
   const isEmergencyFile = file.is_emergency_accessible || false;
-  const checkingStatus = false;
+
+  // Get file extension for icon color
+  const getFileExtension = (filename: string) => {
+    return filename.split('.').pop()?.toLowerCase() || '';
+  };
+
+  const getFileIconColor = (extension: string) => {
+    const colors: { [key: string]: string } = {
+      'pdf': 'text-red-500',
+      'doc': 'text-blue-500',
+      'docx': 'text-blue-500',
+      'xls': 'text-green-500',
+      'xlsx': 'text-green-500',
+      'ppt': 'text-orange-500',
+      'pptx': 'text-orange-500',
+      'jpg': 'text-purple-500',
+      'jpeg': 'text-purple-500',
+      'png': 'text-purple-500',
+      'zip': 'text-yellow-500',
+    };
+    return colors[extension] || 'text-blue-500';
+  };
+
+  const extension = getFileExtension(file.file_name);
+  const iconColor = getFileIconColor(extension);
 
   return (
-    <div className="flex items-center justify-between p-4 border border-border rounded-lg">
-      <div className="flex items-center gap-3 flex-1">
-        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-          <Icon icon={File01Icon} className="w-5 h-5 text-blue-600" />
-        </div>
-        <div className="flex-1">
-          <p className="font-medium text-foreground">{file.file_name}</p>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span>{formatFileSize(file.file_size)}</span>
-            <span>Added {formatDate(file.created_at)}</span>
-            {isEmergencyFile && (
-              <span className="flex items-center gap-1 text-green-600">
-                <Icon icon={FolderSecurityIcon} className="w-3 h-3" />
-                Emergency Access
-              </span>
-            )}
-          </div>
-        </div>
+    <div className="grid grid-cols-[1fr_150px_100px_80px] gap-4 px-6 py-4 hover:bg-muted/30 transition-colors items-center">
+ 
+      {/* File name with icon */}
+      <div className="flex items-center gap-3">
+        <Icon icon={File01Icon} className={`w-5 h-5 ${iconColor}`} />
+        <span className="text-sm text-foreground truncate">{file.file_name}</span>
       </div>
 
-      <div className="flex items-center gap-2">
-        {checkingStatus ? (
-          <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin text-muted-foreground" />
-        ) : (
-          <button
-            onClick={() => onToggle(file, !!isEmergencyFile)}
-            disabled={isProcessing}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
-              isEmergencyFile
-                ? 'bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400'
-                : 'bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400'
-            } disabled:opacity-50`}
-          >
-            {isProcessing ? (
-              <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
-            ) : isEmergencyFile ? (
-              <Icon icon={ViewOffSlashIcon} className="w-4 h-4" />
-            ) : (
-              <Icon icon={ViewIcon} className="w-4 h-4" />
-            )}
-            <span className="text-sm">
-              {isEmergencyFile ? 'Remove Access' : 'Add Access'}
+      {/* Date added */}
+      <div className="text-sm text-muted-foreground">
+        {formatDate(file.created_at)}
+      </div>
+
+      {/* Size */}
+      <div className="text-sm text-muted-foreground">
+        {formatFileSize(file.file_size)}
+      </div>
+
+      {/* Action menu */}
+      <div className="relative">
+        <button
+          onClick={() => {
+            onToggle(file, isEmergencyFile);
+          }}
+          className="w-full px-4 py-2 text-left text-sm hover:bg-muted transition-colors flex items-center gap-2 cursor-pointer"
+        >
+          {isEmergencyFile ? (
+            <span className='whitespace-nowrap overflow-ellipsis  flex items-center gap-1 text-[10px]'>
+              <Icon icon={ViewOffSlashIcon} className="w-4 h-4 " />
+              Remove Access
             </span>
-          </button>
-        )}
+          ) : (
+            <span className='text-green-500 whitespace-nowrap overflow-ellipsis flex items-center gap-1 text-[10px]'>
+              <Icon icon={ViewIcon} className="w-3 h-3 " />
+              Add Access
+            </span>
+          )}
+        </button>
       </div>
     </div>
   );
