@@ -10,6 +10,7 @@ export interface DatabaseFile {
   file_type: string;
   contract_file_id: number | null;
   file_hash: string;
+  folder_id: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -65,7 +66,8 @@ export async function saveFileMetadata(
   metadata: FileMetadata,
   filePath: string,
   uploaderAddress: string,
-  contractFileId?: number
+  contractFileId?: number,
+  folderId?: string | null
 ): Promise<string> {
   try {
     const { data, error } = await supabase
@@ -77,7 +79,8 @@ export async function saveFileMetadata(
         file_size: metadata.size,
         file_type: metadata.type,
         contract_file_id: contractFileId,
-        file_hash: metadata.hash
+        file_hash: metadata.hash,
+        folder_id: folderId
       })
       .select('id')
       .single();
@@ -259,5 +262,77 @@ export async function revokeFileAccess(fileId: string, userAddress: string): Pro
     }
   } catch (error) {
     throw new Error(`Failed to revoke file access: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+export async function renameFile(
+  fileId: string,
+  newName: string,
+  walletAddress: string
+): Promise<void> {
+  try {
+    // First check if user has access to this file
+    const { data: accessData, error: accessError } = await supabase
+      .from('file_access')
+      .select('*')
+      .eq('file_id', fileId)
+      .eq('wallet_address', walletAddress)
+      .single();
+
+    if (accessError && accessError.code !== 'PGRST116') {
+      throw new Error(`Failed to verify access: ${accessError.message}`);
+    }
+
+    // Also check if user is the owner
+    const { data: fileData, error: fileError } = await supabase
+      .from('files')
+      .select('uploader_address')
+      .eq('id', fileId)
+      .single();
+
+    if (fileError) {
+      throw new Error(`File not found: ${fileError.message}`);
+    }
+
+    // User must be owner or have access
+    if (fileData.uploader_address !== walletAddress && !accessData) {
+      throw new Error('You do not have permission to rename this file');
+    }
+
+    // Update the file name
+    const { error: updateError } = await supabase
+      .from('files')
+      .update({ 
+        file_name: newName,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', fileId);
+
+    if (updateError) {
+      throw new Error(`Failed to rename file: ${updateError.message}`);
+    }
+  } catch (error) {
+    throw new Error(`Failed to rename file: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
+}
+
+export async function updateFileContractId(
+  fileId: string,
+  contractFileId: number
+): Promise<void> {
+  try {
+    const { error } = await supabase
+      .from('files')
+      .update({ 
+        contract_file_id: contractFileId,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', fileId);
+
+    if (error) {
+      throw new Error(`Failed to update contract file ID: ${error.message}`);
+    }
+  } catch (error) {
+    throw new Error(`Failed to update contract file ID: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

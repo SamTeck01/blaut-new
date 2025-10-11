@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useAccount } from 'wagmi';
-import { useEncryptedVault } from '../lib/hooks';
+import { useFileUpload, useFileManager } from '../lib/hooks';
 import {
   Upload,
   Download,
@@ -24,24 +24,33 @@ const formatFileSize = (bytes: number): string => {
 
 export const FileUploader: React.FC = () => {
   const { address } = useAccount();
-  const vault = useEncryptedVault();
+  const { uploadFile, uploadState, resetUpload } = useFileUpload();
+  const { 
+    files, 
+    isLoading, 
+    error, 
+    refreshFiles, 
+    downloadFile, 
+    deleteFile,
+    downloadState 
+  } = useFileManager();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // Handle file selection
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     setSelectedFile(file || null);
-    vault.upload.reset(); // Reset any previous upload state
+    resetUpload(); // Reset any previous upload state
   };
 
   // Handle file upload
   const handleUpload = async () => {
     if (!selectedFile) return;
 
-    const fileId = await vault.upload.uploadFile(selectedFile);
+    const fileId = await uploadFile(selectedFile);
     if (fileId) {
       setSelectedFile(null);
-      vault.files.refresh(); // Refresh file list
+      refreshFiles(); // Refresh file list
 
       // Reset file input
       const fileInput = document.getElementById(
@@ -53,7 +62,7 @@ export const FileUploader: React.FC = () => {
 
   // Handle file download
   const handleDownload = async (file: any) => {
-    await vault.download.downloadFile(file);
+    await downloadFile(file);
   };
 
   // Handle file delete
@@ -61,7 +70,7 @@ export const FileUploader: React.FC = () => {
     if (
       window.confirm(`Are you sure you want to delete "${file.file_name}"?`)
     ) {
-      await vault.delete.deleteFile(file);
+      await deleteFile(file);
     }
   };
 
@@ -109,7 +118,7 @@ export const FileUploader: React.FC = () => {
                 id="file-input"
                 type="file"
                 onChange={handleFileSelect}
-                disabled={vault.upload.isUploading}
+                disabled={uploadState.isUploading}
                 className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50"
               />
               {selectedFile && (
@@ -122,10 +131,10 @@ export const FileUploader: React.FC = () => {
 
             <button
               onClick={handleUpload}
-              disabled={!selectedFile || vault.upload.isUploading}
+              disabled={!selectedFile || uploadState.isUploading}
               className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium"
             >
-              {vault.upload.isUploading ? (
+              {uploadState.isUploading ? (
                 <div className="flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Uploading...
@@ -139,37 +148,37 @@ export const FileUploader: React.FC = () => {
             </button>
 
             {/* Upload Progress */}
-            {vault.upload.isUploading && (
+            {uploadState.isUploading && (
               <div className="bg-blue-50 p-4 rounded-md">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-blue-700">
-                    {vault.upload.state.step}
+                    {uploadState.step}
                   </span>
                   <span className="text-sm text-blue-600">
-                    {vault.upload.state.progress}%
+                    {uploadState.progress}%
                   </span>
                 </div>
                 <div className="w-full bg-blue-200 rounded-full h-2">
                   <div
                     className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                    style={{ width: `${vault.upload.state.progress}%` }}
+                    style={{ width: `${uploadState.progress}%` }}
                   ></div>
                 </div>
               </div>
             )}
 
             {/* Upload Status */}
-            {vault.upload.state.error && (
+            {uploadState.error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
-                {vault.upload.state.error}
+                {uploadState.error}
               </div>
             )}
 
-            {vault.upload.state.success && (
+            {uploadState.success && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded flex items-center gap-2">
                 <CheckCircle className="w-4 h-4" />
-                {vault.upload.state.step}
+                {uploadState.step}
               </div>
             )}
           </div>
@@ -185,11 +194,11 @@ export const FileUploader: React.FC = () => {
               </h3>
             </div>
             <button
-              onClick={vault.files.refresh}
-              disabled={vault.files.isLoading}
+              onClick={refreshFiles}
+              disabled={isLoading}
               className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm"
             >
-              {vault.files.isLoading ? (
+              {isLoading ? (
                 <div className="flex items-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Loading...
@@ -203,21 +212,21 @@ export const FileUploader: React.FC = () => {
             </button>
           </div>
 
-          {vault.files.error && (
+          {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
-              {vault.files.error}
+              {error}
             </div>
           )}
 
-          {vault.files.list.length === 0 ? (
+          {files.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <p>No files uploaded yet.</p>
               <p className="text-sm">Upload your first encrypted file above!</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {vault.files.list.map((file) => (
+              {files.map((file) => (
                 <div
                   key={file.id}
                   className="border rounded-lg p-4 hover:bg-gray-50"
@@ -246,10 +255,10 @@ export const FileUploader: React.FC = () => {
                     <div className="flex space-x-2 ml-4">
                       <button
                         onClick={() => handleDownload(file)}
-                        disabled={vault.download.state.isDownloading}
+                        disabled={downloadState.isDownloading}
                         className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm disabled:bg-gray-400"
                       >
-                        {vault.download.state.isDownloading ? (
+                        {downloadState.isDownloading ? (
                           <div className="flex items-center gap-2">
                             <Loader2 className="w-4 h-4 animate-spin" />
                             Downloading...
@@ -281,17 +290,17 @@ export const FileUploader: React.FC = () => {
           )}
 
           {/* Download Status */}
-          {vault.download.state.isDownloading && (
+          {downloadState.isDownloading && (
             <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin" />
-              {vault.download.state.progress}
+              {downloadState.progress}
             </div>
           )}
 
-          {vault.download.state.error && (
+          {downloadState.error && (
             <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center gap-2">
               <AlertCircle className="w-4 h-4" />
-              {vault.download.state.error}
+              {downloadState.error}
             </div>
           )}
         </div>

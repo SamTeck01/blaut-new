@@ -1,6 +1,6 @@
-# 🔐 Encrypted Vault DApp
+# 🔐 Blaut - Decentralized Encrypted Storage Platform
 
-A decentralized file encryption and sharing application built with React, TypeScript, Web3, and blockchain technology. This DApp implements a sophisticated 3-layer architecture for secure, trustless file storage and sharing.
+A comprehensive decentralized file encryption and sharing application built with React, TypeScript, Web3, and blockchain technology. Blaut implements a sophisticated 3-layer architecture for secure, trustless file storage with advanced features including folder organization, emergency access protocols, and V2 smart contract integration.
 
 ## 🏗️ Architecture Overview
 
@@ -78,64 +78,78 @@ VITE_WALLET_CONNECT_ID=your_wallet_connect_project_id
 
 ### **3. Supabase Database Setup**
 
-Run the SQL schema in your Supabase SQL Editor:
+**Single Script Setup** - Run one file and you're done!
 
 ```bash
-# The schema file is provided: supabase-schema.sql
-# Copy and paste the contents into Supabase SQL Editor
+# Copy and paste supabase-complete-schema.sql into Supabase SQL Editor
+# This single script sets up everything you need
 ```
 
-**Key Tables Created:**
-- `files` - File metadata and storage paths
-- `file_access` - Encrypted keys for each user per file
-- Views and functions for easy querying
+**What gets created:**
+- **Tables**: `files`, `file_access`, `folders`, `folder_access`
+- **Functions**: File and folder query functions
+- **Storage**: `secure-files` bucket with proper policies
+- **Security**: Web3-compatible permissions
+- **Indexes**: Optimized for performance
 
-### **4. Supabase Storage Setup**
+**Alternative**: Legacy two-file setup still available
+- `supabase-schema.sql` (core) + `supabase-folders-schema.sql` (extension)
+- Use only if you need to understand the separation
 
-Create a storage bucket:
-- **Name**: `secure-files`
-- **Public**: No (private bucket)
-- **File size limit**: 50MB
+### **4. Smart Contract V2**
 
-### **5. Smart Contract**
-
-The smart contract is already deployed at:
-- **Address**: `0xDbf683f28336e0F96870151A6Bb63b6A8533a5bd`
+The enhanced V2 smart contract is deployed at:
+- **Address**: `0xB384f51DCDcE53964a7ed78098d8773751B98411`
 - **Networks**: Base, Mainnet, Sepolia
 - **ABI**: Available in `src/constant/abi.ts`
 
-### **6. Start Development**
+**V2 Features:**
+- File lifecycle management (active, deleted, renamed)
+- Emergency access protocols for medical scenarios
+- Admin controls and emergency responder management
+- Complete audit trail with blockchain events
+- Enhanced security and compliance features
+
+### **5. Start Development**
 ```bash
 npm run dev
 ```
 
-## 🎯 Features
+## 🎯 Current Features
 
-### **🔒 File Upload & Encryption**
-- Drag-and-drop file selection
-- Client-side AES-256 encryption
-- Automatic key generation per file
-- Blockchain ownership recording
-- Real-time upload progress
+### **🔒 Core File Operations**
+- **Upload & Encryption**: Drag-and-drop file selection with client-side AES-256 encryption
+- **Download & Decryption**: Automatic decryption with wallet keys and original file restoration
+- **Delete**: Remove files you own with blockchain verification
+- **Rename**: Rename files and folders with permission checks
+- **Real-time Progress**: Upload/download progress indicators with error handling
 
-### **🤝 File Sharing**
-- Share files with any wallet address
-- Granular access control
-- View who has access to each file
-- Revoke access anytime
-- Trustless permission verification
+### **📁 Folder Organization**
+- **Hierarchical Structure**: Create nested folders with unlimited depth
+- **Folder Navigation**: Browse through folder structure with breadcrumb paths
+- **Folder Sharing**: Share entire folders with granular permissions (read/write/admin)
+- **Folder Management**: Rename, delete, and organize folders
 
-### **📥 File Download & Decryption**
-- Access files you own or have been shared
-- Automatic decryption with wallet keys
-- Original file restoration
-- Access verification via blockchain
+### **🤝 Access Control & Sharing**
+- **File Sharing**: Share individual files with any wallet address
+- **Folder Sharing**: Share folders with permission levels
+- **Access Management**: View and revoke access permissions
+- **Shared with Me**: Dedicated page for files/folders shared with you
+- **Permission Verification**: Blockchain-based access control
 
-### **📁 File Management**
-- View all accessible files
-- Distinguish between owned and shared files
-- Delete files you own
-- See file metadata and sharing info
+### **🚨 Emergency Access Protocol**
+- **Medical Emergency Support**: Special access for emergency responders
+- **Emergency Responder Authorization**: Blockchain-verified emergency personnel
+- **Audit Trail**: Complete logging of emergency access events
+- **Compliance**: NIST/ISO compliant emergency access procedures
+- **Time-limited Access**: Emergency access with automatic expiration
+
+### **🎨 User Interface**
+- **Multiple Views**: Grid and list view modes for files and folders
+- **Dashboard**: Statistics and quick access to recent items
+- **Responsive Design**: Mobile-friendly interface
+- **Dark/Light Mode**: Theme support
+- **Real-time Updates**: Live file and folder updates
 
 ## 🔐 Security Model
 
@@ -154,6 +168,46 @@ Access List → Smart Contract → Blockchain (Immutable Record)
 - **Decentralized Access**: Blockchain verifies permissions
 - **Forward Secrecy**: Each file has unique encryption key
 - **Revocable Access**: Remove user access anytime
+- **Emergency Protocols**: Secure emergency access with full audit trails
+
+## 🚨 Emergency Access System
+
+### **What is Emergency Access?**
+The Emergency Access Protocol is designed for medical and legal scenarios where authorized personnel need immediate access to encrypted files during emergencies. This feature maintains security while enabling life-saving access to critical information.
+
+### **How Emergency Access Works**
+
+#### **1. Emergency Responder Authorization**
+- Emergency responders must be pre-authorized on the blockchain
+- Authorization is managed by platform administrators
+- Each responder has a verified wallet address and credentials
+- Authorization can be revoked if needed
+
+#### **2. Emergency Access Request Process**
+1. **Emergency Situation**: EMT/Doctor encounters medical emergency
+2. **Access Request**: Responder uses Emergency Access interface (`/emergency` route)
+3. **Identity Verification**: System verifies responder's blockchain authorization
+4. **File Access**: If authorized, responder gains temporary access to patient files
+5. **Audit Logging**: All access is logged immutably on blockchain
+
+#### **3. Security Safeguards**
+- **Time-Limited Access**: Emergency access expires automatically
+- **Audit Trail**: Every emergency access event is recorded on blockchain
+- **Role-Based Permissions**: Different emergency roles have different access levels
+- **Revocation**: Emergency access can be immediately revoked
+- **Compliance**: Meets NIST/ISO standards for emergency data access
+
+### **Use Cases**
+- **Medical Emergencies**: EMTs accessing patient medical records
+- **Legal Proceedings**: Court-ordered access to evidence files
+- **Corporate Incidents**: IT security accessing encrypted company data
+- **Family Emergencies**: Authorized family members accessing important documents
+
+### **Compliance Features**
+- **HIPAA Compliant**: Meets healthcare data protection requirements
+- **SOX Compliant**: Satisfies financial data audit requirements
+- **GDPR Compatible**: Respects data protection regulations
+- **Immutable Logs**: Blockchain-based audit trails for compliance reporting
 
 ## 🎮 Usage Guide
 
@@ -185,18 +239,38 @@ Access List → Smart Contract → Blockchain (Immutable Record)
 ```
 src/
 ├── components/          # React components
-│   ├── FileUploader.tsx # Main file management interface
-│   └── FileSharing.tsx  # File sharing component
+│   ├── DashboardUI.tsx  # Main dashboard interface
+│   ├── VaultUI.tsx      # File vault interface
+│   ├── SharedWithMe.tsx # Shared files interface
+│   ├── FileUploader.tsx # File upload component
+│   ├── EmergencyAccess.tsx # Emergency access interface
+│   ├── FrequentFolders.tsx # Recent folders component
+│   └── modals/          # Modal components
+│       ├── RenameModal.tsx
+│       └── ShareModal.tsx
 ├── lib/
 │   ├── crypto.ts        # Encryption/decryption functions
 │   ├── hooks/           # Custom React hooks
+│   │   ├── useFileManager.ts    # File operations hook
+│   │   ├── useFileUpload.ts     # Upload functionality
+│   │   ├── useFolderManager.ts  # Folder operations
+│   │   ├── useContractV2.ts     # V2 contract integration
+│   │   └── index.ts             # Hook exports
 │   └── supabase.ts      # Supabase client
 ├── utils/
-│   └── file.ts          # File operations and database queries
+│   ├── file.ts          # File operations and database queries
+│   └── folder.ts        # Folder operations
 ├── constant/
-│   └── abi.ts           # Smart contract ABI
+│   ├── abi.ts           # Smart contract ABI
+│   └── index.ts         # Constants
 └── wagmi.ts             # Web3 configuration
 ```
+
+### **Architecture Improvements**
+- **Simplified Hook System**: Removed complex wrapper abstractions
+- **Direct Hook Usage**: Components use hooks directly for better performance
+- **Modular Design**: Separated concerns into focused components
+- **Clean Dependencies**: Eliminated circular imports and redundant code
 
 ### **Key Functions**
 - `encryptFileWithKey()` - Encrypt files with AES

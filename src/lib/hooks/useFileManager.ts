@@ -4,10 +4,12 @@ import {
   getAccessibleFiles, 
   downloadEncryptedFile, 
   deleteFile,
+  renameFile,
   getEncryptedKeyForUser,
   FileWithAccess 
 } from '../../utils/file';
 import { decryptFileWithKey, decryptKeyForWallet } from '../crypto';
+import { useBlockchainTransaction } from './useBlockchainTransaction';
 
 export interface FileManagerState {
   files: FileWithAccess[];
@@ -24,6 +26,7 @@ export interface DownloadState {
 
 export const useFileManager = () => {
   const { address } = useAccount();
+  const blockchain = useBlockchainTransaction();
   
   const [state, setState] = useState<FileManagerState>({
     files: [],
@@ -82,15 +85,12 @@ export const useFileManager = () => {
         throw new Error('You do not have access to this file');
       }
 
-      // Decrypt file key
       setDownloadState(prev => ({ ...prev, progress: 'Decrypting access key...' }));
       const fileKey = decryptKeyForWallet(encryptedKey, address);
 
-      // Download encrypted file
       setDownloadState(prev => ({ ...prev, progress: 'Downloading file...' }));
       const encryptedContent = await downloadEncryptedFile(file.file_path);
 
-      // Decrypt file
       setDownloadState(prev => ({ ...prev, progress: 'Decrypting file...' }));
       const decryptedBlob = decryptFileWithKey(encryptedContent, fileKey, {
         id: file.id,
@@ -100,7 +100,6 @@ export const useFileManager = () => {
         hash: file.file_hash
       });
 
-      // Trigger download
       setDownloadState(prev => ({ ...prev, progress: 'Preparing download...' }));
       const url = URL.createObjectURL(decryptedBlob);
       const a = document.createElement('a');
@@ -126,26 +125,98 @@ export const useFileManager = () => {
   const deleteFileAction = useCallback(async (file: FileWithAccess): Promise<boolean> => {
     if (!address) return false;
 
+    console.log('🗑️ DELETE FILE DEBUG:', {
+      fileId: file.id,
+      fileName: file.file_name,
+      contractFileId: file.contract_file_id,
+      hasContractId: !!file.contract_file_id
+    });
+
     try {
-      // Delete file and all associated data
-      await deleteFile(file.id);
+      if (file.contract_file_id !== null && file.contract_file_id !== undefined) {
+        console.log('🔗 File has contract_file_id, executing blockchain transaction first:', file.contract_file_id);
+        
+        const success = await blockchain.deleteFileOnBlockchain(file.contract_file_id, async () => {
+          console.log('🗄️ Blockchain confirmed! Now deleting from database...');
+          await deleteFile(file.id);
+          await loadFiles();
+        });
+
+        if (!success) {
+          throw new Error('Blockchain transaction failed or was cancelled');
+        }
+      } else {
+        console.log('⚠️ File has no contract_file_id, database-only operation');
+        console.log('⚠️ This means the file was uploaded before V2 integration');
+        
+        await deleteFile(file.id);
+        await loadFiles();
+      }
       
-      // Refresh file list
-      await loadFiles();
-      
+      console.log('✅ File deletion completed successfully');
       return true;
     } catch (error) {
-      console.error('Delete failed:', error);
+      console.error('❌ Delete failed:', error);
       return false;
     }
-  }, [address, loadFiles]);
+  }, [address, loadFiles, blockchain]);
 
-  // Refresh files
+  // Rename file
+  const renameFileAction = useCallback(async (fileId: string, newName: string): Promise<boolean> => {
+    if (!address) return false;
+
+    try {
+      // Find the file to get contract_file_id
+      const file = state.files.find(f => f.id === fileId);
+      
+      console.log('✏️ RENAME FILE DEBUG:', {
+        fileId,
+        newName,
+        file: file ? {
+          id: file.id,
+          name: file.file_name,
+          contractFileId: file.contract_file_id,
+          hasContractId: !!file.contract_file_id
+        } : 'FILE_NOT_FOUND'
+      });
+      
+      if (!file) {
+        throw new Error('File not found in state');
+      }
+      
+      if (file.contract_file_id !== null && file.contract_file_id !== undefined) {
+        console.log('🔗 File has contract_file_id, executing blockchain transaction first:', file.contract_file_id);
+        const newHash = `renamed_${Date.now()}_${newName}`;
+        
+        const success = await blockchain.updateFileHashOnBlockchain(file.contract_file_id, newHash, async () => {
+          console.log('🗄️ Blockchain confirmed! Now updating database...');
+          await renameFile(fileId, newName, address);
+          await loadFiles();
+        });
+
+        if (!success) {
+          throw new Error('Blockchain transaction failed or was cancelled');
+        }
+      } else {
+        console.log('⚠️ File has no contract_file_id, database-only operation');
+        console.log('⚠️ This means the file was uploaded before V2 integration');
+        
+        await renameFile(fileId, newName, address);
+        await loadFiles();
+      }
+      
+      console.log('✅ File rename completed successfully');
+      return true;
+    } catch (error) {
+      console.error('❌ Rename failed:', error);
+      return false;
+    }
+  }, [address, loadFiles, blockchain, state.files]);
+
   const refreshFiles = useCallback(() => {
     loadFiles();
   }, [loadFiles]);
 
-  // Auto-load files when address changes
   useEffect(() => {
     if (address) {
       loadFiles();
@@ -153,22 +224,21 @@ export const useFileManager = () => {
   }, [address, loadFiles]);
 
   return {
-    // State
     files: state.files,
     isLoading: state.isLoading,
     error: state.error,
     lastRefresh: state.lastRefresh,
     
-    // Download state
     downloadState,
     
-    // Actions
     loadFiles,
     downloadFile,
     deleteFile: deleteFileAction,
+    renameFile: renameFileAction,
     refreshFiles,
     
-    // Utilities
-    resetDownloadState: () => setDownloadState({ isDownloading: false, progress: '', error: null })
+    isBlockchainPending: blockchain.state.isPending,
+    isBlockchainLoading: blockchain.state.isLoading,
+    blockchainError: blockchain.state.error
   };
 };

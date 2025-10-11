@@ -1,68 +1,73 @@
-import React from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
-import { ConnectButton } from '@rainbow-me/rainbowkit';
-import { useAuth } from '../lib/hooks/useAuth';
-import { Lock, File, Search } from 'lucide-react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Menu } from 'lucide-react';
+import { Sidebar } from './Sidebar';
 
 export const Layout: React.FC = () => {
-  const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const isActive = (path: string) => location.pathname === path;
+  // Determine active section based on route
+  const getSectionFromPath = (path: string) => {
+    if (path === '/dashboard') return 'home';
+    if (path === '/vault') return 'vault';
+    if (path === '/shared') return 'shared';
+    if (path === '/emergency') return 'emergency';
+    if (path === '/debug') return 'debug';
+    return 'home';
+  };
+
+  // Handle section navigation
+  const handleSectionChange = (section: string) => {
+    if (section === 'home') navigate('/dashboard');
+    else if (section === 'vault') navigate('/vault');
+    else if (section === 'shared') navigate('/shared');
+    else if (section === 'emergency') navigate('/emergency');
+    else if (section === 'debug') navigate('/debug');
+  };
+
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Close mobile menu on window resize to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-8">
-              <Link to="/dashboard" className="flex items-center gap-2">
-                <Lock className="w-6 h-6 text-blue-600" />
-                <h1 className="text-xl font-bold text-gray-900">BLAUT</h1>
-              </Link>
-              
-              <nav className="hidden md:flex space-x-8">
-                <Link
-                  to="/dashboard"
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive('/dashboard')
-                      ? 'bg-blue-100 text-blue-700'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                  }`}
-                >
-                  <File className="w-4 h-4" />
-                  Files
-                </Link>
-                
-                <Link
-                  to="/debug"
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActive('/debug')
-                      ? 'bg-blue-100 text-blue-700'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
-                  }`}
-                >
-                  <Search className="w-4 h-4" />
-                  Debug
-                </Link>
-              </nav>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              {user && (
-                <div className="text-sm text-gray-600">
-                  {user.address.slice(0, 6)}...{user.address.slice(-4)}
-                </div>
-              )}
-              <ConnectButton />
-            </div>
-          </div>
+    <div className="flex h-screen bg-background">
+      <Sidebar 
+        activeSection={getSectionFromPath(location.pathname)} 
+        onSectionChange={handleSectionChange}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        isMobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
+      />
+      
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Mobile Menu Button */}
+        <div className="lg:hidden fixed top-4 left-4 z-30">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 bg-card border border-border rounded-lg shadow-lg hover:bg-accent transition-colors"
+          >
+            <Menu className="w-6 h-6 text-foreground" />
+          </button>
         </div>
-      </header>
-
-      <main>
+        
         <Outlet />
-      </main>
+      </div>
     </div>
   );
 };

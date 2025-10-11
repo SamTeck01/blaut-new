@@ -1,17 +1,14 @@
 import { useState, useCallback } from 'react';
-import { useAccount } from 'wagmi';
-import { 
-  validateFile, 
-  encryptFileWithKey, 
-  generateFileKey, 
-  encryptKeyForWallet 
-} from '../crypto';
+import { useAccount, useWriteContract } from 'wagmi';
 import { 
   uploadEncryptedFileToStorage, 
   saveFileMetadata, 
-  saveFileAccess 
+  saveFileAccess,
+  updateFileContractId
 } from '../../utils/file';
-import { useUploadFile } from './useUploadFile';
+import { encryptKeyForWallet, validateFile, encryptFileWithKey, generateFileKey } from '../crypto';
+import { useFileCount } from './useContractRead';
+import { abi, CONTRACT_ADDRESS } from '../../constant';
 
 export interface UploadProgress {
   step: string;
@@ -23,7 +20,8 @@ export interface UploadProgress {
 
 export const useFileUpload = () => {
   const { address } = useAccount();
-  const { upload: uploadToContract } = useUploadFile();
+  const { writeContract } = useWriteContract();
+  const { data: currentFileCount } = useFileCount();
   
   const [uploadState, setUploadState] = useState<UploadProgress>({
     step: '',
@@ -38,13 +36,12 @@ export const useFileUpload = () => {
       ...prev,
       step,
       progress,
-      error: error || null,
       isUploading: progress < 100 && !error,
       success: progress === 100 && !error
     }));
   }, []);
 
-  const uploadFile = useCallback(async (file: File): Promise<string | null> => {
+  const uploadFile = useCallback(async (file: File, folderId?: string, isEmergencyAccessible: boolean = false): Promise<string | null> => {
     if (!address) {
       updateProgress('Error', 0, 'Wallet not connected');
       return null;
@@ -70,12 +67,14 @@ export const useFileUpload = () => {
       updateProgress('Uploading to secure storage...', 50);
       const filePath = await uploadEncryptedFileToStorage(encryptedData);
 
-      // Step 5: Save metadata to database
+      // Step 5: Save metadata to database (with folder support)
       updateProgress('Saving file metadata...', 70);
       const fileId = await saveFileMetadata(
         encryptedData.metadata,
         filePath,
-        address
+        address,
+        undefined, // contractFileId
+        folderId
       );
 
       // Step 6: Encrypt and save access key for uploader
@@ -83,13 +82,26 @@ export const useFileUpload = () => {
       const encryptedKeyForUploader = encryptKeyForWallet(fileKey, address);
       await saveFileAccess(fileId, address, encryptedKeyForUploader, address);
 
-      // Step 7: Record on blockchain
+      // Step 7: Get contract file ID before upload (this will be the ID of our file)
+      const contractFileId = currentFileCount ? Number(currentFileCount) : 0;
+      
+      // Step 8: Record on blockchain
       updateProgress('Recording on blockchain...', 90);
-      await uploadToContract(
-        encryptedData.metadata.hash,
-        [address as `0x${string}`],
-        [encryptedKeyForUploader]
-      );
+      await writeContract({
+        address: CONTRACT_ADDRESS as `0x${string}`,
+        abi,
+        functionName: 'uploadFile',
+        args: [encryptedData.metadata.hash, [address as `0x${string}`], [encryptedKeyForUploader], isEmergencyAccessible],
+      });
+
+      // Step 9: Update database with contract file ID
+      updateProgress('Linking blockchain record...', 95);
+      try {
+        await updateFileContractId(fileId, contractFileId);
+      } catch (contractError) {
+        console.warn('Failed to update contract file ID:', contractError);
+        // Don't fail the entire upload for this
+      }
 
       updateProgress('Upload complete! 🎉', 100);
       return fileId;
@@ -100,7 +112,7 @@ export const useFileUpload = () => {
       updateProgress('Upload failed', 0, errorMessage);
       return null;
     }
-  }, [address, uploadToContract, updateProgress]);
+  }, [address, writeContract, updateProgress, currentFileCount]);
 
   const resetUpload = useCallback(() => {
     setUploadState({

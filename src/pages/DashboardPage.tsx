@@ -1,6 +1,6 @@
 import React from 'react';
-import { FileUploader } from '../components/FileUploader';
+import { DashboardUI } from '../components/DashboardUI';
 
 export const DashboardPage: React.FC = () => {
-  return <FileUploader />;
+  return <DashboardUI />;
 };

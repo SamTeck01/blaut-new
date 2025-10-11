@@ -1,5 +1,13 @@
-export { useUploadFile } from './useUploadFile';
-export { useFileCount, useGetFile, useFileInfo } from './useContractRead';
 export { useAuth } from './useAuth';
-
-export { useEncryptedVault, useFileUpload, useFileManager, useFileSharing } from './useEncryptedVault';
+export { useFileUpload } from './useFileUpload';
+export { useFileManager } from './useFileManager';
+export { useFolderManager } from './useFolderManager';
+export { useBlockchainTransaction } from './useBlockchainTransaction';
+export { useContractV2 } from './useContractV2';
+export { 
+  useEmergencyAccess, 
+  useGetMyEmergencyResponders, 
+  useIsMyEmergencyResponder, 
+  useGetEmergencyAccessibleFiles, 
+  useIsEmergencyFile 
+} from './useEmergencyAccess';

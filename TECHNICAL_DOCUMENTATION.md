@@ -553,7 +553,7 @@ export const useUploadFile = () => {
     
     const upload = async (fileHash: string, users: string[], keys: string[]) => {
         await writeContract({
-            address: '0xDbf683f28336e0F96870151A6Bb63b6A8533a5bd',
+            address: '0xB384f51DCDcE53964a7ed78098d8773751B98411',
             abi,
             functionName: 'uploadFile',
             args: [fileHash, users, keys],
@@ -568,7 +568,7 @@ export const useUploadFile = () => {
 ```typescript
 export const useGetFile = (fileId: number | undefined) => {
     return useReadContract({
-        address: '0xDbf683f28336e0F96870151A6Bb63b6A8533a5bd',
+        address: '0xB384f51DCDcE53964a7ed78098d8773751B98411',
         abi,
         functionName: 'getFile',
         args: fileId !== undefined ? [BigInt(fileId)] : undefined,

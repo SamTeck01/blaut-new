@@ -1,11 +1,9 @@
 import { useReadContract } from 'wagmi';
-import { abi } from '../../constant';
-
-const contractAddress = '0xDbf683f28336e0F96870151A6Bb63b6A8533a5bd' as const;
+import { abi, CONTRACT_ADDRESS } from '../../constant';
 
 export const useFileCount = () => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESS,
     abi,
     functionName: 'fileCount',
   });
@@ -13,7 +11,7 @@ export const useFileCount = () => {
 
 export const useGetFile = (fileId: number | undefined) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESS,
     abi,
     functionName: 'getFile',
     args: fileId !== undefined ? [BigInt(fileId)] : undefined,
@@ -25,7 +23,7 @@ export const useGetFile = (fileId: number | undefined) => {
 
 export const useFileInfo = (fileId: number | undefined) => {
   return useReadContract({
-    address: contractAddress,
+    address: CONTRACT_ADDRESS,
     abi,
     functionName: 'files',
     args: fileId !== undefined ? [BigInt(fileId)] : undefined,
