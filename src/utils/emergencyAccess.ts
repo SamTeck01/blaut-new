@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabase';
 
 export interface EmergencyFileAccess {
-  file_id: number;
+  file_id: string;
   contract_file_id: number;
   owner_address: string;
   is_emergency_accessible: boolean;
@@ -10,11 +10,11 @@ export interface EmergencyFileAccess {
 }
 
 export interface EmergencyAccessibleFile {
-  id: number;
-  name: string;
-  size: number;
+  id: string;
+  file_name: string;
+  file_size: number;
   created_at: string;
-  owner_address: string;
+  uploader_address: string;
   contract_file_id: number;
   is_emergency_accessible: boolean;
   marked_at: string;
@@ -25,22 +25,17 @@ export interface EmergencyAccessibleFile {
  * This should be called AFTER successfully marking on blockchain
  */
 export async function markFileAsEmergencyInDB(
-  fileId: number, 
+  fileId: string, 
   contractFileId: number, 
   ownerAddress: string
 ): Promise<void> {
   try {
     const { error } = await supabase
-      .from('emergency_file_access')
-      .upsert({
-        file_id: fileId,
-        contract_file_id: contractFileId,
-        owner_address: ownerAddress.toLowerCase(),
-        is_emergency_accessible: true,
-        marked_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }, {
-        onConflict: 'file_id'
+      .rpc('sync_emergency_file_status', {
+        p_file_id: fileId,
+        p_contract_file_id: contractFileId,
+        p_owner_address: ownerAddress.toLowerCase(),
+        p_is_emergency: true
       });
 
     if (error) {
@@ -55,15 +50,19 @@ export async function markFileAsEmergencyInDB(
  * Remove emergency access from a file in Supabase
  * This should be called AFTER successfully unmarking on blockchain
  */
-export async function unmarkFileAsEmergencyInDB(fileId: number): Promise<void> {
+export async function unmarkFileAsEmergencyInDB(
+  fileId: string, 
+  contractFileId: number, 
+  ownerAddress: string
+): Promise<void> {
   try {
     const { error } = await supabase
-      .from('emergency_file_access')
-      .update({
-        is_emergency_accessible: false,
-        updated_at: new Date().toISOString()
-      })
-      .eq('file_id', fileId);
+      .rpc('sync_emergency_file_status', {
+        p_file_id: fileId,
+        p_contract_file_id: contractFileId,
+        p_owner_address: ownerAddress.toLowerCase(),
+        p_is_emergency: false
+      });
 
     if (error) {
       throw new Error(`Failed to remove emergency access: ${error.message}`);
@@ -82,17 +81,17 @@ export async function getEmergencyAccessibleFiles(ownerAddress: string): Promise
       .from('files')
       .select(`
         id,
-        name,
-        size,
+        file_name,
+        file_size,
         created_at,
-        owner_address,
+        uploader_address,
         contract_file_id,
         emergency_file_access!inner (
           is_emergency_accessible,
           marked_at
         )
       `)
-      .eq('owner_address', ownerAddress.toLowerCase())
+      .eq('uploader_address', ownerAddress.toLowerCase())
       .eq('emergency_file_access.is_emergency_accessible', true);
 
     if (error) {
@@ -101,10 +100,10 @@ export async function getEmergencyAccessibleFiles(ownerAddress: string): Promise
 
     return (data || []).map(file => ({
       id: file.id,
-      name: file.name,
-      size: file.size,
+      file_name: file.file_name,
+      file_size: file.file_size,
       created_at: file.created_at,
-      owner_address: file.owner_address,
+      uploader_address: file.uploader_address,
       contract_file_id: file.contract_file_id,
       is_emergency_accessible: true,
       marked_at: file.emergency_file_access[0]?.marked_at || file.created_at
@@ -116,44 +115,29 @@ export async function getEmergencyAccessibleFiles(ownerAddress: string): Promise
 
 /**
  * Get all emergency accessible files that a responder can access
- * This checks if the responder is authorized for each file owner
+ * This uses the database function that properly handles the query
  */
-export async function getEmergencyFilesForResponder(_responderAddress: string): Promise<EmergencyAccessibleFile[]> {
+export async function getEmergencyFilesForResponder(responderAddress: string): Promise<EmergencyAccessibleFile[]> {
   try {
-    // For now, we'll implement a basic version that gets all emergency accessible files
-    // In production, this would need to check blockchain authorization for each owner
-    // TODO: Implement blockchain authorization checking
-    
     const { data, error } = await supabase
-      .from('files')
-      .select(`
-        id,
-        name,
-        size,
-        created_at,
-        owner_address,
-        contract_file_id,
-        emergency_file_access!inner (
-          is_emergency_accessible,
-          marked_at
-        )
-      `)
-      .eq('emergency_file_access.is_emergency_accessible', true);
+      .rpc('get_emergency_files_for_responder', { 
+        responder_addr: responderAddress.toLowerCase() 
+      });
 
     if (error) {
       throw new Error(`Failed to get emergency files for responder: ${error.message}`);
     }
 
     // Transform the data to match our interface
-    return (data || []).map(file => ({
+    return (data || []).map((file:EmergencyAccessibleFile) => ({
       id: file.id,
-      name: file.name,
-      size: file.size,
+      file_name: file.file_name,
+      file_size: file.file_size,
       created_at: file.created_at,
-      owner_address: file.owner_address,
+      uploader_address: file.uploader_address,
       contract_file_id: file.contract_file_id,
-      is_emergency_accessible: true,
-      marked_at: file.emergency_file_access[0]?.marked_at || file.created_at
+      is_emergency_accessible: file.is_emergency_accessible,
+      marked_at: file.marked_at
     }));
   } catch (error) {
     throw new Error(`Failed to get emergency files for responder: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -163,7 +147,7 @@ export async function getEmergencyFilesForResponder(_responderAddress: string): 
 /**
  * Check if a specific file is marked as emergency accessible
  */
-export async function isFileEmergencyAccessible(fileId: number): Promise<boolean> {
+export async function isFileEmergencyAccessible(fileId: string): Promise<boolean> {
   try {
     const { data, error } = await supabase
       .from('emergency_file_access')
@@ -190,16 +174,22 @@ export async function isFileEmergencyAccessible(fileId: number): Promise<boolean
  * This can be used to ensure database is in sync with blockchain
  */
 export async function syncEmergencyFileStatus(
-  fileId: number, 
+  fileId: string, 
   contractFileId: number, 
   ownerAddress: string,
   isEmergencyOnChain: boolean
 ): Promise<void> {
   try {
-    if (isEmergencyOnChain) {
-      await markFileAsEmergencyInDB(fileId, contractFileId, ownerAddress);
-    } else {
-      await unmarkFileAsEmergencyInDB(fileId);
+    const { error } = await supabase
+      .rpc('sync_emergency_file_status', {
+        p_file_id: fileId,
+        p_contract_file_id: contractFileId,
+        p_owner_address: ownerAddress.toLowerCase(),
+        p_is_emergency: isEmergencyOnChain
+      });
+
+    if (error) {
+      throw new Error(`Failed to sync emergency file status: ${error.message}`);
     }
   } catch (error) {
     throw new Error(`Failed to sync emergency file status: ${error instanceof Error ? error.message : 'Unknown error'}`);

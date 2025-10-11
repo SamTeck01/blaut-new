@@ -1,6 +1,6 @@
 import React from 'react';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon } from '@hugeicons/core-free-icons';
+import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon, Shield01Icon } from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
 import { FrequentFolders } from './FrequentFolders';
 
@@ -59,7 +59,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { icon: FolderSecurityIcon, label: 'My Vault', section: 'vault' },
     { icon: Share08Icon, label: 'Shared with Me', section: 'shared' },
     { icon: Alert01Icon, label: 'Emergency Access', section: 'emergency' },
-    { icon: Delete02Icon, label: 'Trash', section: 'trash'}
+    { icon: Delete02Icon, label: 'Trash', section: 'trash'},
+    { icon: Shield01Icon, label: 'Emergency Responder', section: 'emergency-responder' },
   ];
 
   const bottomNavItems = [

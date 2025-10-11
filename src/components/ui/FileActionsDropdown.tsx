@@ -29,7 +29,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
   onShare,
   onRename,
   position,
-  File01Icon,
+  file,
 }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -95,7 +95,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
           onClick={() => handleAction(onRename)}
           className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
         >
-          <PencilEdit02Icon className="w-4 h-4 text-muted-foreground" />
+          <Icon icon={PencilEdit02Icon} className="w-4 h-4 text-muted-foreground" />
           <span className="text-sm font-medium">Rename</span>
         </button>
       )}

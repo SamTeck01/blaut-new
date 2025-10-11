@@ -335,7 +335,8 @@ BEGIN
         efa.marked_at
     FROM files f
     INNER JOIN emergency_file_access efa ON f.id = efa.file_id
-    WHERE efa.is_emergency_accessible = true;
+    WHERE efa.is_emergency_accessible = true
+    AND LOWER(f.uploader_address) != LOWER(responder_addr); -- Exclude files owned by the responder
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

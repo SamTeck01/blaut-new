@@ -16,6 +16,7 @@ export const Layout: React.FC = () => {
     if (path === '/vault') return 'vault';
     if (path === '/shared') return 'shared';
     if (path === '/emergency') return 'emergency';
+    if (path === '/emergency-responder') return 'emergency-responder';
     if (path === '/debug') return 'debug';
     return 'home';
   };
@@ -26,6 +27,7 @@ export const Layout: React.FC = () => {
     else if (section === 'vault') navigate('/vault');
     else if (section === 'shared') navigate('/shared');
     else if (section === 'emergency') navigate('/emergency');
+    else if (section === 'emergency-responder') navigate('/emergency-responder');
     else if (section === 'debug') navigate('/debug');
   };
 
@@ -56,7 +58,7 @@ export const Layout: React.FC = () => {
         onMobileClose={() => setMobileMenuOpen(false)}
       />
       
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col min-h-0">
         {/* Mobile Menu Button */}
         <div className="lg:hidden fixed top-4 left-4 z-30">
           <button
@@ -67,7 +69,10 @@ export const Layout: React.FC = () => {
           </button>
         </div>
         
-        <Outlet />
+        {/* Main Content Area - Scrollable */}
+        <div className="flex-1 bg-background overflow-y-auto">
+          <Outlet />
+        </div>
       </div>
     </div>
   );

@@ -56,10 +56,10 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
           filesWithContracts.map(async (file: any) => {
             try {
               const isEmergency = await isFileEmergencyAccessible(file.id);
-              return { ...File01Icon, is_emergency_accessible: isEmergency };
+              return { ...file, is_emergency_accessible: isEmergency };
             } catch (error) {
               console.error(`Failed to check emergency status for file ${file.id}:`, error);
-              return { ...File01Icon, is_emergency_accessible: false };
+              return { ...file, is_emergency_accessible: false };
             }
           })
         );
@@ -96,14 +96,14 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
       if (isCurrentlyEmergency) {
         // Remove from blockchain first
         await unmarkFileAsEmergency(file.contract_file_id);
-        // Then update database
-        await unmarkFileAsEmergencyInDB(file.id);
+        // FIX: Added missing parameters - convert file.id to string and pass address
+        await unmarkFileAsEmergencyInDB(String(file.id), file.contract_file_id, address);
         setMessage({ type: 'success', text: `Removed emergency access from ${file.file_name}` });
       } else {
         // Add to blockchain first
         await markFileAsEmergency(file.contract_file_id);
-        // Then update database
-        await markFileAsEmergencyInDB(file.id, file.contract_file_id, address);
+        // FIX: Convert file.id to string
+        await markFileAsEmergencyInDB(String(file.id), file.contract_file_id, address);
         setMessage({ type: 'success', text: `Added emergency access to ${file.file_name}` });
       }
 
@@ -138,6 +138,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString();
   };
+
 
   return (
     <div className="bg-card rounded-lg border border-border p-6">
@@ -206,7 +207,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
           {files.map((file) => (
             <EmergencyFileItem
               key={file.id}
-              file={File01Icon}
+              file={file}
               onToggle={handleToggleEmergencyAccess}
               isProcessing={processingFiles.has(file.id)}
               formatFileSize={formatFileSize}
@@ -228,15 +229,14 @@ interface EmergencyFileItemProps {
 }
 
 const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
-  File01Icon,
+  file,
   onToggle,
   isProcessing,
   formatFileSize,
   formatDate
 }) => {
-  // Use the emergency status from the file object directly
   const isEmergencyFile = file.is_emergency_accessible || false;
-  const checkingStatus = false; // No need to check since we have the status
+  const checkingStatus = false;
 
   return (
     <div className="flex items-center justify-between p-4 border border-border rounded-lg">
@@ -264,7 +264,7 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
           <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin text-muted-foreground" />
         ) : (
           <button
-            onClick={() => onToggle(File01Icon, !!isEmergencyFile)}
+            onClick={() => onToggle(file, !!isEmergencyFile)}
             disabled={isProcessing}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
               isEmergencyFile

@@ -14,14 +14,13 @@ import {
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Header } from './Header';
 import { getEmergencyFilesForResponder } from '../utils/emergencyAccess';
-// import { downloadFile } from '../utils/file';
 
 interface EmergencyAccessibleFile {
-  id: number;
-  name: string;
-  size: number;
+  id: string;
+  file_name: string;
+  file_size: number;
   created_at: string;
-  owner_address: string;
+  uploader_address: string;
   contract_file_id: number;
   is_emergency_accessible: boolean;
   marked_at: string;
@@ -35,33 +34,47 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
   const { address } = useAccount();
   const [emergencyFiles, setEmergencyFiles] = useState<EmergencyAccessibleFile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState<{type: 'success' | 'error' | 'info', text: string} | null>(null);
-  const [downloadingFiles, setDownloadingFiles] = useState<Set<number>>(new Set());
+  const [refreshing, setRefreshing] = useState(false);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
+  const [downloadingFiles, setDownloadingFiles] = useState<Set<string>>(new Set());
 
-  // Load emergency accessible files for this responder
-  useEffect(() => {
-    const loadEmergencyFiles = async () => {
-      if (!address) return;
-      
-      try {
+  const loadEmergencyFiles = async (showRefreshing = false) => {
+    if (!address) return;
+
+    try {
+      if (showRefreshing) {
+        setRefreshing(true);
+      } else {
         setLoading(true);
-        const files = await getEmergencyFilesForResponder(address);
-        setEmergencyFiles(files);
-        
-        if (files.length === 0) {
-          setMessage({ 
-            type: 'info', 
-            text: 'No emergency files available. You may not be authorized as an emergency responder, or no files have been marked for emergency access.' 
-          });
-        }
-      } catch (error) {
-        console.error('Failed to load emergency files:', error);
-        setMessage({ type: 'error', text: 'Failed to load emergency files' });
-      } finally {
-        setLoading(false);
       }
-    };
+      
+      const files = await getEmergencyFilesForResponder(address);
+      setEmergencyFiles(files);
 
+      if (files.length === 0 && !showRefreshing) {
+        setMessage({
+          type: 'info',
+          text: 'No emergency files available. You may not be authorized as an emergency responder, or no files have been marked for emergency access.'
+        });
+      } else if (showRefreshing) {
+        setMessage({
+          type: 'success',
+          text: `Refreshed - ${files.length} emergency file${files.length !== 1 ? 's' : ''} available`
+        });
+      }
+    } catch (error) {
+      console.error('Failed to load emergency files:', error);
+      setMessage({ type: 'error', text: 'Failed to load emergency files' });
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
     loadEmergencyFiles();
   }, [address]);
 
@@ -73,22 +86,25 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
     }
   }, [message]);
 
+  const handleRefresh = () => {
+    loadEmergencyFiles(true);
+  };
+
   const handleDownloadFile = async (file: EmergencyAccessibleFile) => {
     if (!address) {
       setMessage({ type: 'error', text: 'Wallet not connected' });
       return;
     }
 
-    setDownloadingFiles(prev => new Set(prev).add(file.id));
+    setDownloadingFiles((prev) => new Set(prev).add(file.id));
 
     try {
-    //   await downloadFile(file.id, address);
-      setMessage({ type: 'success', text: `Downloaded ${file.name} successfully` });
+      // todo: handle donwnload
     } catch (error) {
       console.error('Failed to download file:', error);
-      setMessage({ type: 'error', text: `Failed to download ${file.name}` });
+      setMessage({ type: 'error', text: `Failed to download ${file.file_name}` });
     } finally {
-      setDownloadingFiles(prev => {
+      setDownloadingFiles((prev) => {
         const newSet = new Set(prev);
         newSet.delete(file.id);
         return newSet;
@@ -113,14 +129,17 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
   };
 
   const groupFilesByOwner = (files: EmergencyAccessibleFile[]) => {
-    return files.reduce((groups, file) => {
-      const owner = file.owner_address;
-      if (!groups[owner]) {
-        groups[owner] = [];
-      }
-      groups[owner].push(file);
-      return groups;
-    }, {} as Record<string, EmergencyAccessibleFile[]>);
+    return files.reduce(
+      (groups, file) => {
+        const owner = file.uploader_address;
+        if (!groups[owner]) {
+          groups[owner] = [];
+        }
+        groups[owner].push(file);
+        return groups;
+      },
+      {} as Record<string, EmergencyAccessibleFile[]>
+    );
   };
 
   const filesByOwner = groupFilesByOwner(emergencyFiles);
@@ -152,6 +171,14 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
                 Files you can access as an authorized emergency responder
               </p>
             </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            >
+              {/* <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> */}
+              <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
 
@@ -173,13 +200,15 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
 
         {/* Message */}
         {message && (
-          <div className={`rounded-lg border p-4 ${
-            message.type === 'success' 
-              ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-200'
-              : message.type === 'error'
-              ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200'
-              : 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-200'
-          }`}>
+          <div
+            className={`rounded-lg border p-4 ${
+              message.type === 'success'
+                ? 'bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-800 dark:text-green-200'
+                : message.type === 'error'
+                  ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800 dark:text-red-200'
+                  : 'bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-200'
+            }`}
+          >
             <div className="flex items-center gap-2">
               {message.type === 'success' ? (
                 <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
@@ -219,6 +248,12 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
               <Icon icon={FolderSecurityIcon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No emergency files available</p>
               <p className="text-sm">You may not be authorized as an emergency responder</p>
+              <button
+                onClick={handleRefresh}
+                className="mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium"
+              >
+                Try refreshing
+              </button>
             </div>
           ) : (
             <div className="space-y-6">
@@ -240,19 +275,27 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
 
                   <div className="space-y-3">
                     {files.map((file) => (
-                      <div key={file.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
+                      <div
+                        key={file.id}
+                        className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                      >
                         <div className="flex items-center gap-3 flex-1">
                           <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
                             <Icon icon={File01Icon} className="w-4 h-4 text-green-600" />
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium text-foreground">{file.name}</p>
+                            <p className="font-medium text-foreground">{file.file_name}</p>
                             <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                              <span>{formatFileSize(file.size)}</span>
+                              <span>{formatFileSize(file.file_size)}</span>
                               <span className="flex items-center gap-1">
                                 <Icon icon={Clock01Icon} className="w-3 h-3" />
                                 Emergency access since {formatDate(file.marked_at)}
                               </span>
+                              {file.contract_file_id && (
+                                <span className="text-xs bg-blue-100 dark:bg-blue-900/30 px-2 py-1 rounded">
+                                  Contract ID: {file.contract_file_id}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -294,3 +337,4 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
     </div>
   );
 };
+

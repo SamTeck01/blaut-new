@@ -11,8 +11,8 @@ import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useTheme } from './ThemeProvider';
 import { UserSettingsModal } from './modals';
 
-interface HeaderProps {
-  title?: string;
+interface HeaderProps { 
+  title?: string;  
   showSearch?: boolean;
 }
 

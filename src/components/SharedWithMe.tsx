@@ -155,7 +155,7 @@ export const SharedWithMe: React.FC = () => {
     <>
       <Header title="Shared with Me" showSearch={true} />
 
-      <main className="flex-1 overflow-y-auto p-8 px-18 bg-background">
+      <main className="flex-1 overflow-y-auto p-8 bg-background">
         {/* Stats Cards */}
         <div className="flex items-center gap-4 mb-8 flex-wrap">
           <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">

@@ -16,7 +16,7 @@ export const useEmergencyFileStatus = (fileId?: number) => {
       try {
         setIsLoading(true);
         setError(null);
-        const status = await isFileEmergencyAccessible(fileId);
+        const status = await isFileEmergencyAccessible(fileId.toString());
         setIsEmergencyFile(status);
       } catch (err) {
         console.error('Failed to check emergency status:', err);
@@ -35,7 +35,7 @@ export const useEmergencyFileStatus = (fileId?: number) => {
       try {
         setIsLoading(true);
         setError(null);
-        const status = await isFileEmergencyAccessible(fileId);
+        const status = await isFileEmergencyAccessible(fileId.toString());
         setIsEmergencyFile(status);
       } catch (err) {
         console.error('Failed to refetch emergency status:', err);
