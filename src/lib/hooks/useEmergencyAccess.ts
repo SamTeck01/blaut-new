@@ -85,15 +85,6 @@ export const useGetMyEmergencyResponders = (userAddress?: `0x${string}`) => {
   // Debug logging
   useEffect(() => {
     if (userAddress) {
-      console.log('🔍 Emergency Responders Query:');
-      console.log('  Contract:', CONTRACT_ADDRESS);
-      console.log('  User Address:', userAddress);
-      console.log('  Status:', result.status);
-      console.log('  Is Loading:', result.isLoading);
-      console.log('  Is Error:', result.isError);
-      console.log('  Is Success:', result.isSuccess);
-      console.log('  Data:', result.data);
-      console.log('  Error:', result.error);
       
       if (result.isSuccess && result.data) {
         console.log(`  ✅ Found ${Array.isArray(result.data) ? result.data.length : 0} responder(s)`);

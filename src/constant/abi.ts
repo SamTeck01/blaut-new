@@ -38,45 +38,6 @@ export const abi = [
 		"type": "event"
 	},
 	{
-		"inputs": [
-			{
-				"internalType": "address",
-				"name": "_responder",
-				"type": "address"
-			}
-		],
-		"name": "addEmergencyResponder",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "_fileId",
-				"type": "uint256"
-			}
-		],
-		"name": "cleanupFileAccess",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "_fileId",
-				"type": "uint256"
-			}
-		],
-		"name": "deleteFile",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
 		"anonymous": false,
 		"inputs": [
 			{
@@ -224,66 +185,12 @@ export const abi = [
 	{
 		"inputs": [
 			{
-				"internalType": "uint256",
-				"name": "_fileId",
-				"type": "uint256"
-			},
-			{
-				"internalType": "address",
-				"name": "_user",
-				"type": "address"
-			},
-			{
-				"internalType": "string",
-				"name": "_encryptedKey",
-				"type": "string"
-			}
-		],
-		"name": "grantAccess",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "_fileId",
-				"type": "uint256"
-			}
-		],
-		"name": "markFileAsEmergency",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
 				"internalType": "address",
 				"name": "_responder",
 				"type": "address"
 			}
 		],
-		"name": "removeEmergencyResponder",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "uint256",
-				"name": "_fileId",
-				"type": "uint256"
-			},
-			{
-				"internalType": "address",
-				"name": "_user",
-				"type": "address"
-			}
-		],
-		"name": "revokeAccess",
+		"name": "addEmergencyResponder",
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
@@ -296,7 +203,7 @@ export const abi = [
 				"type": "uint256"
 			}
 		],
-		"name": "unmarkFileAsEmergency",
+		"name": "cleanupFileAccess",
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
@@ -307,42 +214,9 @@ export const abi = [
 				"internalType": "uint256",
 				"name": "_fileId",
 				"type": "uint256"
-			},
-			{
-				"internalType": "string",
-				"name": "_newHash",
-				"type": "string"
 			}
 		],
-		"name": "updateFileHash",
-		"outputs": [],
-		"stateMutability": "nonpayable",
-		"type": "function"
-	},
-	{
-		"inputs": [
-			{
-				"internalType": "string",
-				"name": "_fileHash",
-				"type": "string"
-			},
-			{
-				"internalType": "address[]",
-				"name": "_users",
-				"type": "address[]"
-			},
-			{
-				"internalType": "string[]",
-				"name": "_encryptedKeys",
-				"type": "string[]"
-			},
-			{
-				"internalType": "bool",
-				"name": "_isEmergencyAccessible",
-				"type": "bool"
-			}
-		],
-		"name": "uploadFile",
+		"name": "deleteFile",
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
@@ -503,6 +377,29 @@ export const abi = [
 				"internalType": "address",
 				"name": "_user",
 				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "_encryptedKey",
+				"type": "string"
+			}
+		],
+		"name": "grantAccess",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_fileId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "_user",
+				"type": "address"
 			}
 		],
 		"name": "hasAccess",
@@ -552,6 +449,109 @@ export const abi = [
 			}
 		],
 		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_fileId",
+				"type": "uint256"
+			}
+		],
+		"name": "markFileAsEmergency",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_responder",
+				"type": "address"
+			}
+		],
+		"name": "removeEmergencyResponder",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_fileId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "address",
+				"name": "_user",
+				"type": "address"
+			}
+		],
+		"name": "revokeAccess",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_fileId",
+				"type": "uint256"
+			}
+		],
+		"name": "unmarkFileAsEmergency",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "_fileId",
+				"type": "uint256"
+			},
+			{
+				"internalType": "string",
+				"name": "_newHash",
+				"type": "string"
+			}
+		],
+		"name": "updateFileHash",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_fileHash",
+				"type": "string"
+			},
+			{
+				"internalType": "address[]",
+				"name": "_users",
+				"type": "address[]"
+			},
+			{
+				"internalType": "string[]",
+				"name": "_encryptedKeys",
+				"type": "string[]"
+			},
+			{
+				"internalType": "bool",
+				"name": "_isEmergencyAccessible",
+				"type": "bool"
+			}
+		],
+		"name": "uploadFile",
+		"outputs": [],
+		"stateMutability": "nonpayable",
 		"type": "function"
 	},
 	{
