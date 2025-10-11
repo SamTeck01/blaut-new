@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Upload, Download, Trash2, Share2, File, Lock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Upload01Icon, Download01Icon, Delete02Icon, Share08Icon, File01Icon, LockIcon, CheckmarkCircle02Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 /**
  * DEMO PAGE - For UI development only
@@ -124,7 +125,7 @@ export const DemoPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center gap-2">
-              <Lock className="w-6 h-6 text-blue-600" />
+              <Icon icon={LockIcon} className="w-6 h-6 text-blue-600" />
               <h1 className="text-xl font-bold text-gray-900">BLAUT - UI Demo</h1>
             </div>
             <div className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">
@@ -139,7 +140,7 @@ export const DemoPage = () => {
         {/* Upload Section */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center gap-3 mb-6">
-            <Upload className="w-6 h-6 text-blue-600" />
+            <Icon icon={Upload01Icon} className="w-6 h-6 text-blue-600" />
             <h2 className="text-2xl font-bold text-gray-800">Upload & Encrypt File</h2>
           </div>
 
@@ -191,7 +192,7 @@ export const DemoPage = () => {
             {/* Success Message */}
             {showSuccess && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" />
+                <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
                 File uploaded successfully!
               </div>
             )}
@@ -201,7 +202,7 @@ export const DemoPage = () => {
         {/* Files List */}
         <div className="bg-white rounded-lg shadow-md p-6">
           <div className="flex items-center gap-3 mb-6">
-            <File className="w-6 h-6 text-gray-700" />
+            <Icon icon={File01Icon} className="w-6 h-6 text-gray-700" />
             <h2 className="text-2xl font-bold text-gray-800">Your Files</h2>
           </div>
 
@@ -237,7 +238,7 @@ export const DemoPage = () => {
                         onClick={() => handleDownload(file)}
                         className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors"
                       >
-                        <Download className="w-4 h-4" />
+                        <Icon icon={Download01Icon} className="w-4 h-4" />
                         Download
                       </button>
 
@@ -247,14 +248,14 @@ export const DemoPage = () => {
                             onClick={() => handleShare(file)}
                             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors"
                           >
-                            <Share2 className="w-4 h-4" />
+                            <Icon icon={Share08Icon} className="w-4 h-4" />
                             Share
                           </button>
                           <button
                             onClick={() => handleDelete(file.id)}
                             className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Icon icon={Delete02Icon} className="w-4 h-4" />
                             Delete
                           </button>
                         </>
@@ -270,7 +271,7 @@ export const DemoPage = () => {
         {/* Info Box */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 mt-0.5" />
+            <Icon icon={AlertCircleIcon} className="w-5 h-5 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800">
               <p className="font-medium mb-1">This is a demo page for UI development</p>
               <p>

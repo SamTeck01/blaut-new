@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Share2, X, Check, User, AlertCircle } from 'lucide-react';
+import { Share08Icon, Cancel01Icon, Tick02Icon, User02Icon, AlertCircleIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       >
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
-            <Share2 className="w-5 h-5 text-primary" />
+            <Icon icon={Share08Icon} className="w-5 h-5 text-primary" />
             <h3 className="text-lg font-semibold text-foreground">
               Share {itemType === 'file' ? 'File' : 'Folder'}
             </h3>
@@ -77,7 +78,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
             onClick={handleClose}
             className="p-1 hover:bg-accent rounded-md transition-colors"
           >
-            <X className="w-5 h-5 text-foreground" />
+            <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
           </button>
         </div>
 
@@ -92,7 +93,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
           {success ? (
             <div className="bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg flex items-center gap-2">
-              <Check className="w-4 h-4" />
+              <Icon icon={Tick02Icon} className="w-4 h-4" />
               <span className="text-sm">
                 {itemType === 'file' ? 'File' : 'Folder'} shared successfully!
               </span>
@@ -105,7 +106,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   Wallet Address
                 </label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Icon icon={User02Icon} className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
                     type="text"
                     value={walletAddress}
@@ -146,7 +147,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 
               {error && (
                 <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2 text-sm">
-                  <AlertCircle className="w-4 h-4" />
+                  <Icon icon={AlertCircleIcon} className="w-4 h-4" />
                   {error}
                 </div>
               )}
@@ -154,7 +155,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               {/* Share Info */}
               <div className="bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 px-4 py-3 rounded-lg text-sm">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                  <Icon icon={AlertCircleIcon} className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
                     <p className="font-medium mb-1">Secure Sharing</p>
                     <p>
@@ -181,7 +182,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
                   disabled={isSharing || !walletAddress.trim()}
                   className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <Icon icon={Share08Icon} className="w-4 h-4" />
                   {isSharing ? 'Sharing...' : 'Share'}
                 </button>
               </div>

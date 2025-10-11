@@ -1,14 +1,6 @@
 import React from 'react';
-import {
-  Home,
-  FolderKey,
-  Share2,
-  AlertTriangle,
-  LogOut,
-  X,
-  PanelLeft,
-  PanelRight
-} from 'lucide-react';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
+import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon } from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
 import { FrequentFolders } from './FrequentFolders';
 
@@ -24,12 +16,12 @@ interface SidebarItemProps {
 const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, active, onClick, danger, collapsed }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer${
+    className={`w-full flex items-center gap-3 cursor-pointer ${collapsed ? 'px-4 justify-start' : 'px-4'} py-2.5 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer hover:border-r-2 ${
       active
         ? 'bg-primary/10 text-primary border-r-2 border-primary'
         : danger
         ? 'text-destructive hover:bg-destructive/10'
-        : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground'
+        : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground '
     } ${collapsed ? 'justify-center' : ''}`}
     title={collapsed ? label : undefined}
   >
@@ -38,7 +30,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, active, onClick,
     
     {/* Tooltip for collapsed state */}
     {collapsed && (
-      <div className="absolute left-full ml-2 px-2 py-1 bg-popover border border-border rounded-md text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+      <div className="absolute left-full ml-2 px-2 py-1 bg-popover border border-border rounded-md text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none cursor-pointer z-50">
         {label}
       </div>
     )}
@@ -63,15 +55,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onMobileClose
 }) => {
   const mainNavItems = [
-    { icon: Home, label: 'Home', section: 'home' },
-    { icon: FolderKey, label: 'My Vault', section: 'vault' },
-    { icon: Share2, label: 'Shared with Me', section: 'shared' },
-    { icon: AlertTriangle, label: 'Emergency Access', section: 'emergency' },
+    { icon: Home01Icon, label: 'Home', section: 'home' },
+    { icon: FolderSecurityIcon, label: 'My Vault', section: 'vault' },
+    { icon: Share08Icon, label: 'Shared with Me', section: 'shared' },
+    { icon: Alert01Icon, label: 'Emergency Access', section: 'emergency' },
+    { icon: Delete02Icon, label: 'Trash', section: 'trash'}
   ];
 
   const bottomNavItems = [
     { 
-      icon: LogOut, 
+      icon: Logout03Icon, 
       label: 'Log out', 
       section: 'logout', 
       danger: true,
@@ -103,30 +96,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
         `}
       >
         {/* Logo & Toggle */}
-        <div className="p-6 flex items-center justify-between gap-3">
-          <div className={`flex items-center gap-3 ${collapsed ? 'justify-center w-full' : ''}`}>
-            <img src={logo} alt="Blault" className="w-10 h-10 flex-shrink-0" />
+        <div className={`flex items-center gap-3 ${collapsed ? ' py-4 md:py-6 justify-center' : 'p-6 justify-between'}`}>
+          <div 
+            className={`flexCenter gap-3 ${collapsed ? 'w-full ' : ''}`}
+          >
+            <img src={logo} alt="Blault" className="w-10 h-10 flex-shrink-0 cursor-pointer" onClick={onToggleCollapse}/>
             {!collapsed && <span className="text-2xl font-medium text-foreground">Blault</span>}
           </div>
           
           {/* Close button for mobile */}
-          <button
-            onClick={onMobileClose}
-            className="lg:hidden p-1 hover:bg-accent rounded-md transition-colors"
-          >
-            <X className="w-5 h-5 text-foreground" />
-          </button>
+          {!isMobileOpen && (
+            <button
+              onClick={onMobileClose}
+              className="lg:hidden p-1 hover:bg-accent rounded-md transition-colors"
+            >
+              <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
+            </button>
+          )}
           
           {/* Toggle button for desktop */}
           {!isMobileOpen && (
             <button
               onClick={onToggleCollapse}
-              className="hidden lg:block p-1 hover:bg-accent rounded-md transition-colors"
+              className={`cursor-pointer p-1 hover:bg-accent rounded-md transition-colors ${collapsed ? 'hidden' : 'block'}`}
             >
-              {collapsed ? (
-                <PanelLeft className="w-5 h-5 text-muted-foreground" />
-              ) : (
-                <PanelRight className="w-5 h-5 text-muted-foreground" />
+              {!collapsed && (
+                <Icon icon={Layout2ColumnIcon} className="w-5 h-5 text-muted-foreground" />
               )}
             </button>
           )}
@@ -137,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {mainNavItems.map((item) => (
             <SidebarItem
               key={item.section}
-              icon={<item.icon className="w-5 h-5" />}
+              icon={<Icon icon={item.icon} className="w-5 h-5" />}
               label={item.label}
               active={activeSection === item.section}
               onClick={() => onSectionChange?.(item.section)}
@@ -158,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {bottomNavItems.map((item) => (
             <SidebarItem
               key={item.section}
-              icon={<item.icon className="w-5 h-5" />}
+              icon={<Icon icon={item.icon} className="w-5 h-5" />}
               label={item.label}
               danger={item.danger}
               onClick={item.onClick || (() => onSectionChange?.(item.section))}

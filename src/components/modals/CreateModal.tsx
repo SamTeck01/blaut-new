@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FolderPlus, X } from 'lucide-react';
+import { FolderAddIcon, Cancel01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 interface CreateModalProps {
   isOpen: boolean;
@@ -65,7 +66,7 @@ export const CreateModal: React.FC<CreateModalProps> = ({
             onClick={handleClose}
             className="p-1 hover:bg-accent rounded-md transition-colors"
           >
-            <X className="w-5 h-5 text-foreground" />
+            <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
           </button>
         </div>
 
@@ -109,7 +110,7 @@ export const CreateModal: React.FC<CreateModalProps> = ({
               disabled={isCreating || !folderName.trim()}
               className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
             >
-              <FolderPlus className="w-4 h-4" />
+              <Icon icon={FolderAddIcon} className="w-4 h-4" />
               {isCreating ? 'Creating...' : 'Create Folder'}
             </button>
           </div>

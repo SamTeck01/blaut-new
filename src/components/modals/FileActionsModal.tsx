@@ -1,9 +1,10 @@
 import React from 'react';
 import {
-  Download,
-  Trash2,
-  Share2,
-} from 'lucide-react';
+  Download01Icon,
+  Delete02Icon,
+  Share08Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 interface FileActionsModalProps {
   isOpen: boolean;
@@ -40,7 +41,7 @@ export const FileActionsModal: React.FC<FileActionsModalProps> = ({
             onClick={() => handleAction(onDownload)}
             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-accent/50 rounded-lg transition-colors text-left"
           >
-            <Download className="w-4 h-4 text-muted-foreground" />
+            <Icon icon={Download01Icon} className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium">Download</span>
           </button>
 
@@ -49,7 +50,7 @@ export const FileActionsModal: React.FC<FileActionsModalProps> = ({
             onClick={() => handleAction(onShare)}
             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-accent/50 rounded-lg transition-colors text-left"
           >
-            <Share2 className="w-4 h-4 text-muted-foreground" />
+            <Icon icon={Share08Icon} className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium">Share</span>
           </button>
 
@@ -58,7 +59,7 @@ export const FileActionsModal: React.FC<FileActionsModalProps> = ({
             onClick={() => handleAction(onDelete)}
             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-destructive/10 rounded-lg transition-colors text-left text-destructive"
           >
-            <Trash2 className="w-4 h-4" />
+            <Icon icon={Delete02Icon} className="w-4 h-4" />
             <span className="text-sm font-medium">Delete</span>
           </button>
         </div>

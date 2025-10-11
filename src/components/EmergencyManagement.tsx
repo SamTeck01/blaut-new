@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  Shield, 
-  Plus, 
-  Trash2, 
-  Users, 
-  AlertTriangle,
-  X,
-  Loader2,
-  Copy,
-  ArrowLeft,
-  CheckCircle
-} from 'lucide-react';
+  FolderSecurityIcon, 
+  Add01Icon, 
+  Delete02Icon, 
+  UserMultiple02Icon, 
+  Alert01Icon,
+  Cancel01Icon,
+  Loading03Icon,
+  Copy01Icon,
+  ArrowLeft01Icon,
+  CheckmarkCircle02Icon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useEmergencyAccess, useGetMyEmergencyResponders } from '../lib/hooks/useEmergencyAccess';
 import { Header } from './Header';
 import { EmergencyFileManager } from './EmergencyFileManager';
@@ -147,10 +148,10 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
                   className="p-2 hover:bg-muted/50 rounded-lg transition-colors"
                   title="Back to Emergency Access"
                 >
-                  <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+                  <Icon icon={ArrowLeft01Icon} className="w-5 h-5 text-muted-foreground" />
                 </button>
               )}
-              <Shield className="w-8 h-8 text-blue-500" />
+              <Icon icon={FolderSecurityIcon} className="w-8 h-8 text-blue-500" />
               <div>
                 <h2 className="text-2xl font-bold text-foreground">
                   Emergency Access Management
@@ -164,7 +165,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
 
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-blue-600 mt-0.5" />
+            <Icon icon={Alert01Icon} className="w-5 h-5 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800 dark:text-blue-200">
               <p className="font-medium mb-1">How Emergency Access Works:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
@@ -190,7 +191,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Users className="w-4 h-4" />
+              <Icon icon={UserMultiple02Icon} className="w-4 h-4" />
               Emergency Responders ({responders.length})
             </div>
           </button>
@@ -203,7 +204,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
             }`}
           >
             <div className="flex items-center justify-center gap-2">
-              <Shield className="w-4 h-4" />
+              <Icon icon={FolderSecurityIcon} className="w-4 h-4" />
               Emergency Files
             </div>
           </button>
@@ -241,9 +242,9 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
         }`}>
           <div className="flex items-center gap-2">
             {message.type === 'success' ? (
-              <CheckCircle className="w-4 h-4" />
+              <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
             ) : (
-              <X className="w-4 h-4" />
+              <Icon icon={Cancel01Icon} className="w-4 h-4" />
             )}
             <span className="text-sm">{message.text}</span>
           </div>
@@ -305,7 +306,7 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
             onClick={() => setShowAddForm(!showAddForm)}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Plus className="w-4 h-4" />
+            <Icon icon={Add01Icon} className="w-4 h-4" />
             Add Responder
           </button>
         </div>
@@ -346,9 +347,9 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
               className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
               ) : (
-                <CheckCircle className="w-4 h-4" />
+                <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
               )}
               Add Responder
             </button>
@@ -364,12 +365,12 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
 
       {loadingResponders ? (
         <div className="text-center py-8">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
+          <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
           <p className="text-muted-foreground">Loading emergency responders...</p>
         </div>
       ) : responders.length === 0 ? (
         <div className="text-center py-8 text-muted-foreground">
-          <Shield className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <Icon icon={FolderSecurityIcon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No emergency responders added yet</p>
           <p className="text-sm">Add trusted people who can access your emergency files</p>
         </div>
@@ -380,7 +381,7 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
               <div className="flex-1">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-blue-600" />
+                    <Icon icon={FolderSecurityIcon} className="w-5 h-5 text-blue-600" />
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
@@ -393,7 +394,7 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
                         className="hover:text-foreground transition-colors"
                         title="Copy address"
                       >
-                        <Copy className="w-3 h-3" />
+                        <Icon icon={Copy01Icon} className="w-3 h-3" />
                       </button>
                     </div>
                     <p className="text-xs text-muted-foreground">
@@ -408,7 +409,7 @@ const RespondersTab: React.FC<RespondersTabProps> = ({
                 className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors disabled:opacity-50"
                 title="Remove responder"
               >
-                <Trash2 className="w-4 h-4" />
+                <Icon icon={Delete02Icon} className="w-4 h-4" />
               </button>
             </div>
           ))}

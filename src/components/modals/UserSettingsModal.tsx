@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Settings, LogOut, Copy, Check } from 'lucide-react';
+import { Settings02Icon, Logout03Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useAccount, useDisconnect } from 'wagmi';
 
 interface UserSettingsModalProps {
@@ -66,9 +67,9 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
               title="Copy address"
             >
               {copied ? (
-                <Check className="w-4 h-4 text-green-500" />
+                <Icon icon={Tick02Icon} className="w-4 h-4 text-green-500" />
               ) : (
-                <Copy className="w-4 h-4 text-muted-foreground" />
+                <Icon icon={Copy01Icon} className="w-4 h-4 text-muted-foreground" />
               )}
             </button>
           </div>
@@ -77,7 +78,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
         {/* Settings Section */}
         <div className="p-2">
           <button className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-accent/50 rounded-lg transition-colors text-left">
-            <Settings className="w-5 h-5 text-muted-foreground" />
+            <Icon icon={Settings02Icon} className="w-5 h-5 text-muted-foreground" />
             <span className="text-sm font-medium">Settings</span>
           </button>
         </div>
@@ -88,7 +89,7 @@ export const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-destructive/10 rounded-lg transition-colors text-left text-destructive"
           >
-            <LogOut className="w-5 h-5" />
+            <Icon icon={Logout03Icon} className="w-5 h-5" />
             <span className="text-sm font-medium">Log out</span>
           </button>
         </div>

@@ -1,7 +1,8 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { ConnectButton } from '@rainbow-me/rainbowkit';
 import { useAuth } from '../lib/hooks/useAuth';
-import { Lock, File, Search } from 'lucide-react';
+import { LockIcon, File01Icon, Search01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 export const Layout: React.FC = () => {
   const { user } = useAuth();
@@ -16,7 +17,7 @@ export const Layout: React.FC = () => {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-8">
               <Link to="/dashboard" className="flex items-center gap-2">
-                <Lock className="w-6 h-6 text-blue-600" />
+                <Icon icon={LockIcon} className="w-6 h-6 text-blue-600" />
                 <h1 className="text-xl font-bold text-gray-900">BLAUT</h1>
               </Link>
               
@@ -29,7 +30,7 @@ export const Layout: React.FC = () => {
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
-                  <File className="w-4 h-4" />
+                  <Icon icon={File01Icon} className="w-4 h-4" />
                   Files
                 </Link>
                 
@@ -41,7 +42,7 @@ export const Layout: React.FC = () => {
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
-                  <Search className="w-4 h-4" />
+                  <Icon icon={Search01Icon} className="w-4 h-4" />
                   Debug
                 </Link>
               </nav>

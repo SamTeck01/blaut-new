@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { useAccount } from 'wagmi';
 import { useFileUpload, useFileManager } from '../lib/hooks';
 import {
-  Upload,
-  Download,
-  Trash2,
-  RefreshCw,
-  Lock,
-  File,
-  AlertCircle,
-  CheckCircle,
-  Loader2,
-} from 'lucide-react';
+  Upload01Icon,
+  Download01Icon,
+  Delete02Icon,
+  Loading03Icon,
+  LockIcon,
+  File01Icon,
+  AlertCircleIcon,
+  CheckmarkCircle02Icon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 // Simple utility function
 const formatFileSize = (bytes: number): string => {
@@ -94,7 +94,7 @@ export const FileUploader: React.FC = () => {
     <div className="max-w-6xl mx-auto p-6 space-y-8">
       <div className="bg-white rounded-lg shadow-md p-6">
         <div className="flex items-center gap-3 mb-6">
-          <Lock className="w-8 h-8 text-blue-600" />
+          <Icon icon={LockIcon} className="w-8 h-8 text-blue-600" />
           <h2 className="text-2xl font-bold text-gray-800">
             Encrypted File Vault
           </h2>
@@ -103,7 +103,7 @@ export const FileUploader: React.FC = () => {
         {/* Upload Section */}
         <div className="border-b pb-6 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <Upload className="w-5 h-5 text-gray-700" />
+            <Icon icon={Upload01Icon} className="w-5 h-5 text-gray-700" />
             <h3 className="text-lg font-semibold text-gray-700">
               Upload & Encrypt File
             </h3>
@@ -136,12 +136,12 @@ export const FileUploader: React.FC = () => {
             >
               {uploadState.isUploading ? (
                 <div className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                   Uploading...
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <Upload className="w-4 h-4" />
+                  <Icon icon={Upload01Icon} className="w-4 h-4" />
                   Upload & Encrypt File
                 </div>
               )}
@@ -170,14 +170,14 @@ export const FileUploader: React.FC = () => {
             {/* Upload Status */}
             {uploadState.error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" />
+                <Icon icon={AlertCircleIcon} className="w-4 h-4" />
                 {uploadState.error}
               </div>
             )}
 
             {uploadState.success && (
               <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded flex items-center gap-2">
-                <CheckCircle className="w-4 h-4" />
+                <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
                 {uploadState.step}
               </div>
             )}
@@ -188,7 +188,7 @@ export const FileUploader: React.FC = () => {
         <div>
           <div className="flex justify-between items-center mb-4">
             <div className="flex items-center gap-2">
-              <File className="w-5 h-5 text-gray-700" />
+              <Icon icon={File01Icon} className="w-5 h-5 text-gray-700" />
               <h3 className="text-lg font-semibold text-gray-700">
                 Your Files
               </h3>
@@ -200,12 +200,12 @@ export const FileUploader: React.FC = () => {
             >
               {isLoading ? (
                 <div className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                   Loading...
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <RefreshCw className="w-4 h-4" />
+                  <Icon icon={Loading03Icon} className="w-4 h-4" />
                   Refresh
                 </div>
               )}
@@ -214,7 +214,7 @@ export const FileUploader: React.FC = () => {
 
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
+              <Icon icon={AlertCircleIcon} className="w-4 h-4" />
               {error}
             </div>
           )}
@@ -260,12 +260,12 @@ export const FileUploader: React.FC = () => {
                       >
                         {downloadState.isDownloading ? (
                           <div className="flex items-center gap-2">
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                             Downloading...
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <Download className="w-4 h-4" />
+                            <Icon icon={Download01Icon} className="w-4 h-4" />
                             Download
                           </div>
                         )}
@@ -277,7 +277,7 @@ export const FileUploader: React.FC = () => {
                           className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm"
                         >
                           <div className="flex items-center gap-2">
-                            <Trash2 className="w-4 h-4" />
+                            <Icon icon={Delete02Icon} className="w-4 h-4" />
                             Delete
                           </div>
                         </button>
@@ -292,14 +292,14 @@ export const FileUploader: React.FC = () => {
           {/* Download Status */}
           {downloadState.isDownloading && (
             <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
               {downloadState.progress}
             </div>
           )}
 
           {downloadState.error && (
             <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center gap-2">
-              <AlertCircle className="w-4 h-4" />
+              <Icon icon={AlertCircleIcon} className="w-4 h-4" />
               {downloadState.error}
             </div>
           )}

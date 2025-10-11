@@ -4,25 +4,25 @@ import { useFileUpload, useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
 import { grantFileAccess } from '../utils/file';
 import { encryptKeyForWallet } from '../lib/crypto';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { 
-  Upload,
-  FileText,
-  FolderIcon,
-  Grid,
-  List,
-  Share2,
-  Trash2,
-  Download,
-  Loader2,
-  AlertCircle,
-  CheckCircle,
-  X,
-  MoreVertical,
-  Heart,
-  ChevronDown,
-  File,
-  Plus
-} from 'lucide-react';
+  Upload01Icon,
+  File01Icon,
+  Folder01Icon,
+  GridIcon,
+  ListViewIcon,
+  Share08Icon,
+  Delete02Icon,
+  Download01Icon,
+  Loading03Icon,
+  AlertCircleIcon,
+  CheckmarkCircle02Icon,
+  Cancel01Icon,
+  MoreVerticalIcon,
+  FavouriteIcon,
+  ArrowDown01Icon,
+  Add01Icon
+} from '@hugeicons/core-free-icons';
 import { Header } from './Header';
 import { CreateModal, ShareModal, FileActionsDropdown, RenameModal } from './modals';
 
@@ -250,10 +250,10 @@ export const DashboardUI: React.FC = () => {
           {/* Upload Button */}
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] px-12 py-[16px] bg-primary text-white rounded-2xl hover:bg-primary/90 transition-all font-medium cursor-pointer shadow-sm"
+            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary text-white rounded-2xl hover:bg-primary/90 transition-all font-medium cursor-pointer shadow-sm"
           >
-            <Upload className="w-7 h-7" />
-            <span className='text-sm font-medium text-center leading-tight'>
+            <Icon icon={Upload01Icon} className="w-7 h-7" />
+            <span className='text-sm font-medium text-center'>
               {folderManager.currentFolder 
                 ? `Upload to "${folderManager.currentFolder.name}"` 
                 : 'Upload File'
@@ -265,9 +265,9 @@ export const DashboardUI: React.FC = () => {
           <button
             ref={createButtonRef}
             onClick={() => setShowCreateModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] px-12 py-[16px] bg-primary/10 text-primary rounded-2xl hover:bg-primary/20 transition-all font-medium cursor-pointer"
+            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary/10 text-primary rounded-2xl hover:bg-primary/20 transition-all font-medium cursor-pointer"
           >
-            <Plus className="w-7 h-7" />
+            <Icon icon={Add01Icon} className="w-7 h-7" />
             <span className='text-sm font-medium text-center leading-tight'>
               {folderManager.currentFolder 
                 ? `Create in "${folderManager.currentFolder.name}"` 
@@ -276,35 +276,35 @@ export const DashboardUI: React.FC = () => {
             </span> 
           </button>
           {/* Stats Cards */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
             <div>
               <p className="text-3xl font-medium text-foreground">{totalFiles}</p>
               <p className="text-xs text-muted-foreground mt-1">Total Files</p>
             </div>
-            <FileText className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
             <div>
               <p className="text-3xl font-medium text-foreground">{totalFolders}</p>
               <p className="text-xs text-muted-foreground mt-1">Total Folder</p>
             </div>
-            <FolderIcon className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Folder01Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
             <div>
               <p className="text-3xl font-medium text-foreground">{sharedFiles}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared</p>
             </div>
-            <Share2 className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Share08Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
         </div>
 
         {/* Error Messages */}
         {error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             {error}
           </div>
         )}
@@ -312,7 +312,7 @@ export const DashboardUI: React.FC = () => {
         {/* Folder Manager Error */}
         {folderManager.error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             Folder Error: {folderManager.error}
           </div>
         )}
@@ -320,14 +320,14 @@ export const DashboardUI: React.FC = () => {
         {/* Download Status */}
         {downloadState.isDownloading && (
           <div className="mb-4 bg-primary/10 border border-primary/20 text-primary px-4 py-3 rounded-lg flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
             {downloadState.progress}
           </div>
         )}
 
         {downloadState.error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             {downloadState.error}
           </div>
         )}
@@ -336,7 +336,7 @@ export const DashboardUI: React.FC = () => {
         {folderManager.folders.length > 0 && (
           <section className="mb-8">
             <div className="flex items-center gap-2 mb-4">
-              <ChevronDown className="w-5 h-5 text-muted-foreground" />
+              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
               <h2 className="text-base font-medium text-foreground">Recent folders</h2>
             </div>
             
@@ -353,7 +353,7 @@ export const DashboardUI: React.FC = () => {
                     className="bg-card border border-border rounded-xl p-4 hover:bg-accent/30 transition-all cursor-pointer group"
                   >
                     <div className="flex items-start justify-between mb-3">
-                      <FolderIcon className="w-10 h-10 text-blue-500" />
+                      <Icon icon={Folder01Icon} className="w-10 h-10 text-blue-500" />
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
@@ -361,7 +361,7 @@ export const DashboardUI: React.FC = () => {
                         }}
                         className="opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
@@ -384,7 +384,7 @@ export const DashboardUI: React.FC = () => {
                     className="bg-card border border-border rounded-xl p-4 hover:bg-accent/30 transition-all cursor-pointer group"
                   >
                     <div className="flex items-start justify-between mb-3">
-                      <FolderIcon className="w-10 h-10 text-green-500" />
+                      <Icon icon={Folder01Icon} className="w-10 h-10 text-green-500" />
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
@@ -392,7 +392,7 @@ export const DashboardUI: React.FC = () => {
                         }}
                         className="opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
@@ -437,7 +437,7 @@ export const DashboardUI: React.FC = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <ChevronDown className="w-5 h-5 text-muted-foreground" />
+              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
               <h2 className="text-base font-medium text-foreground">
                 {folderManager.currentFolder ? `Files in ${folderManager.currentFolder.name}` : 'Recent files and folders'}
               </h2>
@@ -449,7 +449,7 @@ export const DashboardUI: React.FC = () => {
                   viewMode === 'list' ? 'bg-accent' : 'hover:bg-accent/50'
                 }`}
               >
-                <List className="w-4 h-4 text-foreground" />
+                <Icon icon={ListViewIcon} className="w-4 h-4 text-foreground" />
               </button>
               <button
                 onClick={() => setViewMode('grid')}
@@ -457,18 +457,18 @@ export const DashboardUI: React.FC = () => {
                   viewMode === 'grid' ? 'bg-accent' : 'hover:bg-accent/50'
                 }`}
               >
-                <Grid className="w-4 h-4 text-foreground" />
+                <Icon icon={GridIcon} className="w-4 h-4 text-foreground" />
               </button>
             </div>
           </div>
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : folders.length === 0 && displayFiles.length === 0 ? (
             <div className="text-center py-16 bg-card rounded-xl border border-border">
-              <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <Icon icon={File01Icon} className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-2">
                 {folderManager.currentFolder ? 'This folder is empty.' : 'No files or folders yet.'}
               </p>
@@ -487,7 +487,7 @@ export const DashboardUI: React.FC = () => {
                 >
                   {/* Folder Icon */}
                   <div className="bg-blue-500/10 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <FolderIcon className="w-12 h-12 text-blue-500" />
+                    <Icon icon={Folder01Icon} className="w-12 h-12 text-blue-500" />
                   </div>
 
                   {/* Folder Info */}
@@ -509,7 +509,7 @@ export const DashboardUI: React.FC = () => {
                       }}
                       className="flex-1 bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg text-xs flex items-center justify-center gap-1"
                     >
-                      <Share2 className="w-3 h-3" />
+                      <Icon icon={Share08Icon} className="w-3 h-3" />
                       Share
                     </button>
                     <button
@@ -517,9 +517,9 @@ export const DashboardUI: React.FC = () => {
                         e.stopPropagation();
                         // Add folder actions menu here if needed
                       }}
-                      className="p-1.5 hover:bg-accent rounded-lg transition-colors"
+                      className="p-1.5 hover:bg-accent rounded-lg transition-colors cursor-pointer"
                     >
-                      <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
@@ -533,12 +533,12 @@ export const DashboardUI: React.FC = () => {
                 >
                   {/* Favorite Icon */}
                   <button className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Heart className="w-4 h-4 text-muted-foreground hover:text-red-500 hover:fill-red-500" />
+                    <Icon icon={FavouriteIcon} className="w-4 h-4 text-muted-foreground hover:text-red-500 hover:fill-red-500" />
                   </button>
 
                   {/* File Preview */}
                   <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <File className="w-12 h-12 text-[#0EA5E9]" />
+                    <Icon icon={File01Icon} className="w-12 h-12 text-[#0EA5E9]" />
                   </div>
 
                   {/* File Info */}
@@ -561,7 +561,7 @@ export const DashboardUI: React.FC = () => {
                       disabled={downloadState.isDownloading}
                       className="flex-1 bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
                     >
-                      <Download className="w-3 h-3" />
+                      <Icon icon={Download01Icon} className="w-3 h-3" />
                       Download
                     </button>
                     {file.access_type === 'owner' && (
@@ -572,14 +572,14 @@ export const DashboardUI: React.FC = () => {
                         }}
                         className="p-1.5 hover:bg-destructive/10 rounded-lg transition-colors"
                       >
-                        <Trash2 className="w-4 h-4 text-destructive" />
+                        <Icon icon={Delete02Icon} className="w-4 h-4 text-destructive" />
                       </button>
                     )}
                     <button
                       onClick={(e) => handleOpenFileActions(e, file)}
                       className="p-1.5 hover:bg-accent rounded-lg transition-colors"
                     >
-                      <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
@@ -597,7 +597,7 @@ export const DashboardUI: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3 flex-1">
                       <div className="bg-blue-500/10 rounded-lg p-2">
-                        <FolderIcon className="w-6 h-6 text-blue-500" />
+                        <Icon icon={Folder01Icon} className="w-6 h-6 text-blue-500" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate">
@@ -626,7 +626,7 @@ export const DashboardUI: React.FC = () => {
                         }}
                         className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-xs flex items-center gap-2"
                       >
-                        <Share2 className="w-3 h-3" />
+                        <Icon icon={Share08Icon} className="w-3 h-3" />
                         Share
                       </button>
                       
@@ -637,7 +637,7 @@ export const DashboardUI: React.FC = () => {
                         }}
                         className="p-2 hover:bg-accent rounded-lg transition-colors"
                       >
-                        <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                   </div>
@@ -653,7 +653,7 @@ export const DashboardUI: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3 flex-1">
                       <div className="bg-accent/30 rounded-lg p-2">
-                        <File className="w-6 h-6 text-[#0EA5E9]" />
+                        <Icon icon={File01Icon} className="w-6 h-6 text-[#0EA5E9]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate">
@@ -684,12 +684,12 @@ export const DashboardUI: React.FC = () => {
                       >
                         {downloadState.isDownloading ? (
                           <>
-                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <Icon icon={Loading03Icon} className="w-3 h-3 animate-spin" />
                             Downloading...
                           </>
                         ) : (
                           <>
-                            <Download className="w-3 h-3" />
+                            <Icon icon={Download01Icon} className="w-3 h-3" />
                             Download
                           </>
                         )}
@@ -700,7 +700,7 @@ export const DashboardUI: React.FC = () => {
                           onClick={() => handleDelete(file)}
                           className="p-2 hover:bg-destructive/10 rounded-lg transition-colors"
                         >
-                          <Trash2 className="w-4 h-4 text-destructive" />
+                          <Icon icon={Delete02Icon} className="w-4 h-4 text-destructive" />
                         </button>
                       )}
                       
@@ -708,7 +708,7 @@ export const DashboardUI: React.FC = () => {
                         onClick={(e) => handleOpenFileActions(e, file)}
                         className="p-2 hover:bg-accent rounded-lg transition-colors"
                       >
-                        <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                   </div>
@@ -740,7 +740,7 @@ export const DashboardUI: React.FC = () => {
                 }}
                 className="p-1 hover:bg-accent rounded-md transition-colors"
               >
-                <X className="w-5 h-5 text-foreground" />
+                <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
               </button>
             </div>
 
@@ -770,12 +770,12 @@ export const DashboardUI: React.FC = () => {
               >
                 {uploadState.isUploading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                     Uploading...
                   </>
                 ) : (
                   <>
-                    <Upload className="w-4 h-4" />
+                    <Icon icon={Upload01Icon} className="w-4 h-4" />
                     Upload & Encrypt File
                   </>
                 )}
@@ -804,14 +804,14 @@ export const DashboardUI: React.FC = () => {
               {/* Upload Status */}
               {uploadState.error && (
                 <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4" />
+                  <Icon icon={AlertCircleIcon} className="w-4 h-4" />
                   {uploadState.error}
                 </div>
               )}
 
               {uploadState.success && (
                 <div className="bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4" />
+                  <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
                   {uploadState.step}
                 </div>
               )}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Edit3, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
+import { Cancel01Icon, PencilEdit02Icon, Loading03Icon, AlertCircleIcon, CheckmarkCircle02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 interface RenameModalProps {
   isOpen: boolean;
@@ -105,7 +106,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-border">
           <div className="flex items-center gap-3">
-            <Edit3 className="w-5 h-5 text-primary" />
+            <Icon icon={PencilEdit02Icon} className="w-5 h-5 text-primary" />
             <h3 className="text-lg font-semibold text-foreground">
               Rename {itemType === 'file' ? 'File' : 'Folder'}
             </h3>
@@ -115,7 +116,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
             disabled={isRenaming}
             className="p-1 hover:bg-accent rounded-md transition-colors disabled:opacity-50"
           >
-            <X className="w-5 h-5 text-foreground" />
+            <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
           </button>
         </div>
 
@@ -139,7 +140,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           {/* Error Message */}
           {error && (
             <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <Icon icon={AlertCircleIcon} className="w-4 h-4 flex-shrink-0" />
               <span className="text-sm">{error}</span>
             </div>
           )}
@@ -147,7 +148,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
           {/* Success Message */}
           {success && (
             <div className="bg-green-500/10 border border-green-500/20 text-green-600 dark:text-green-400 px-4 py-3 rounded-lg flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4 flex-shrink-0" />
               <span className="text-sm">
                 {itemType === 'file' ? 'File' : 'Folder'} renamed successfully!
               </span>
@@ -171,12 +172,12 @@ export const RenameModal: React.FC<RenameModalProps> = ({
             >
               {isRenaming ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                   Renaming...
                 </>
               ) : (
                 <>
-                  <Edit3 className="w-4 h-4" />
+                  <Icon icon={PencilEdit02Icon} className="w-4 h-4" />
                   Rename
                 </>
               )}

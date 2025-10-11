@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  AlertTriangle, 
-  Shield, 
-  FileText, 
-  Download, 
-  Clock,
-  User,
-  Heart,
-  Activity,
-  Loader2,
-  Eye,
-  Calendar,
-  X,
-  ArrowLeft
-} from 'lucide-react';
+  Alert01Icon, 
+  FolderSecurityIcon, 
+  File01Icon, 
+  Download01Icon, 
+  Clock01Icon,
+  User02Icon,
+  FavouriteIcon,
+  ActivityIcon,
+  Loading03Icon,
+  ViewIcon,
+  CalendarIcon,
+  Cancel01Icon,
+  ArrowLeft01Icon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useGetEmergencyAccessibleFiles } from '../lib/hooks/useEmergencyAccess';
 import { useFileManager } from '../lib/hooks';
 import { Header } from './Header';
@@ -128,7 +129,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
     return (
       <div className="max-w-2xl mx-auto p-6">
         <div className="bg-card rounded-lg border border-border p-6 text-center">
-          <Shield className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <Icon icon={FolderSecurityIcon} className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground mb-2">
             Emergency Access Dashboard
           </h3>
@@ -165,12 +166,12 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                   className="p-2 hover:bg-muted/50 rounded-lg transition-colors"
                   title="Back to Emergency Access"
                 >
-                  <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+                  <Icon icon={ArrowLeft01Icon} className="w-5 h-5 text-muted-foreground" />
                 </button>
               )}
               <div className="relative">
-                <AlertTriangle className="w-8 h-8 text-red-500" />
-                <Activity className="w-4 h-4 text-red-600 absolute -top-1 -right-1 animate-pulse" />
+                <Icon icon={Alert01Icon} className="w-8 h-8 text-red-500" />
+                <Icon icon={ActivityIcon} className="w-4 h-4 text-red-600 absolute -top-1 -right-1 animate-pulse" />
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-foreground">
@@ -185,15 +186,15 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div className="flex items-center gap-2 text-red-600">
-            <Heart className="w-4 h-4" />
+            <Icon icon={FavouriteIcon} className="w-4 h-4" />
             <span>Emergency Responder Status: Active</span>
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <FileText className="w-4 h-4" />
+            <Icon icon={File01Icon} className="w-4 h-4" />
             <span>Accessible Files: {emergencyFiles.length}</span>
           </div>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <Clock className="w-4 h-4" />
+            <Icon icon={Clock01Icon} className="w-4 h-4" />
             <span>Last Updated: {new Date().toLocaleTimeString()}</span>
           </div>
         </div>
@@ -202,7 +203,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
       {/* Files List */}
       <div className="bg-card rounded-lg border border-border p-6">
         <div className="flex items-center gap-2 mb-4">
-          <FileText className="w-5 h-5 text-foreground" />
+          <Icon icon={File01Icon} className="w-5 h-5 text-foreground" />
           <h3 className="text-lg font-semibold text-foreground">
             Emergency Accessible Files
           </h3>
@@ -211,13 +212,13 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
         {loadingFileIds ? (
           <div className="flex items-center justify-center py-12">
             <div className="flex items-center gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+              <Icon icon={Loading03Icon} className="w-6 h-6 animate-spin text-blue-600" />
               <span className="text-muted-foreground">Loading emergency files...</span>
             </div>
           </div>
         ) : emergencyFiles.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
-            <Shield className="w-12 h-12 mx-auto mb-3 opacity-50" />
+            <Icon icon={FolderSecurityIcon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p className="text-lg font-medium mb-2">No Emergency Files Available</p>
             <p className="text-sm">
               No patients have granted you emergency access to their files yet.
@@ -242,7 +243,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                           ? 'bg-red-100 dark:bg-red-900/30' 
                           : 'bg-blue-100 dark:bg-blue-900/30'
                       }`}>
-                        <FileText className={`w-5 h-5 ${
+                        <Icon icon={File01Icon} className={`w-5 h-5 ${
                           file.isUrgent ? 'text-red-600' : 'text-blue-600'
                         }`} />
                       </div>
@@ -257,11 +258,11 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                         </div>
                         <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                           <div className="flex items-center gap-1">
-                            <User className="w-3 h-3" />
+                            <Icon icon={User02Icon} className="w-3 h-3" />
                             <span>{file.ownerNickname || formatAddress(file.owner)}</span>
                           </div>
                           <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
+                            <Icon icon={CalendarIcon} className="w-3 h-3" />
                             <span>{formatDate(file.uploadedAt)}</span>
                           </div>
                           <span>{formatFileSize(file.size)}</span>
@@ -280,7 +281,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                       onClick={() => setSelectedFile(file)}
                       className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-colors"
                     >
-                      <Eye className="w-4 h-4" />
+                      <Icon icon={ViewIcon} className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDownload(file)}
@@ -293,12 +294,12 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                     >
                       {isDownloading === file.id ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                           Downloading...
                         </>
                       ) : (
                         <>
-                          <Download className="w-4 h-4" />
+                          <Icon icon={Download01Icon} className="w-4 h-4" />
                           Download
                         </>
                       )}
@@ -321,7 +322,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                 onClick={() => setSelectedFile(null)}
                 className="p-1 hover:bg-muted/50 rounded"
               >
-                <X className="w-4 h-4" />
+                <Icon icon={Cancel01Icon} className="w-4 h-4" />
               </button>
             </div>
             
@@ -357,7 +358,7 @@ export const EmergencyDashboard: React.FC<EmergencyDashboardProps> = ({ onBack }
                 onClick={() => handleDownload(selectedFile)}
                 className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
-                <Download className="w-4 h-4" />
+                <Icon icon={Download01Icon} className="w-4 h-4" />
                 Download
               </button>
               <button

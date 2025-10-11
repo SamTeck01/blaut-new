@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  Shield, 
-  File,
-  CheckCircle,
-  X,
-  Loader2,
-  AlertTriangle,
-  Eye,
-  EyeOff
-} from 'lucide-react';
+  FolderSecurityIcon, 
+  File01Icon,
+  CheckmarkCircle02Icon,
+  Cancel01Icon,
+  Loading03Icon,
+  Alert01Icon,
+  ViewIcon,
+  ViewOffSlashIcon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useEmergencyAccess } from '../lib/hooks/useEmergencyAccess';
 import { getAccessibleFiles } from '../utils/file';
 import { 
@@ -55,10 +56,10 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
           filesWithContracts.map(async (file: any) => {
             try {
               const isEmergency = await isFileEmergencyAccessible(file.id);
-              return { ...file, is_emergency_accessible: isEmergency };
+              return { ...File01Icon, is_emergency_accessible: isEmergency };
             } catch (error) {
               console.error(`Failed to check emergency status for file ${file.id}:`, error);
-              return { ...file, is_emergency_accessible: false };
+              return { ...File01Icon, is_emergency_accessible: false };
             }
           })
         );
@@ -142,7 +143,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
     <div className="bg-card rounded-lg border border-border p-6">
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Shield className="w-6 h-6 text-blue-500" />
+          <Icon icon={FolderSecurityIcon} className="w-6 h-6 text-blue-500" />
           <div>
             <h3 className="text-xl font-semibold text-foreground">
               Emergency File Access
@@ -157,7 +158,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
       {/* Info Banner */}
       <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-blue-600 mt-0.5" />
+          <Icon icon={Alert01Icon} className="w-5 h-5 text-blue-600 mt-0.5" />
           <div className="text-sm text-blue-800 dark:text-blue-200">
             <p className="font-medium mb-1">How Emergency File Access Works:</p>
             <ul className="list-disc list-inside space-y-1 text-xs">
@@ -179,9 +180,9 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
         }`}>
           <div className="flex items-center gap-2">
             {message.type === 'success' ? (
-              <CheckCircle className="w-4 h-4" />
+              <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
             ) : (
-              <X className="w-4 h-4" />
+              <Icon icon={Cancel01Icon} className="w-4 h-4" />
             )}
             <span className="text-sm">{message.text}</span>
           </div>
@@ -191,12 +192,12 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
       {/* Files List */}
       {loading ? (
         <div className="text-center py-8">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
+          <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
           <p className="text-muted-foreground">Loading your files...</p>
         </div>
       ) : files.length === 0 ? (
         <div className="text-center py-8 text-muted-foreground">
-          <File className="w-12 h-12 mx-auto mb-3 opacity-50" />
+          <Icon icon={File01Icon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No files available for emergency access</p>
           <p className="text-sm">Upload some files first to manage emergency access</p>
         </div>
@@ -205,7 +206,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
           {files.map((file) => (
             <EmergencyFileItem
               key={file.id}
-              file={file}
+              file={File01Icon}
               onToggle={handleToggleEmergencyAccess}
               isProcessing={processingFiles.has(file.id)}
               formatFileSize={formatFileSize}
@@ -227,7 +228,7 @@ interface EmergencyFileItemProps {
 }
 
 const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
-  file,
+  File01Icon,
   onToggle,
   isProcessing,
   formatFileSize,
@@ -241,7 +242,7 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
     <div className="flex items-center justify-between p-4 border border-border rounded-lg">
       <div className="flex items-center gap-3 flex-1">
         <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-          <File className="w-5 h-5 text-blue-600" />
+          <Icon icon={File01Icon} className="w-5 h-5 text-blue-600" />
         </div>
         <div className="flex-1">
           <p className="font-medium text-foreground">{file.file_name}</p>
@@ -250,7 +251,7 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
             <span>Added {formatDate(file.created_at)}</span>
             {isEmergencyFile && (
               <span className="flex items-center gap-1 text-green-600">
-                <Shield className="w-3 h-3" />
+                <Icon icon={FolderSecurityIcon} className="w-3 h-3" />
                 Emergency Access
               </span>
             )}
@@ -260,10 +261,10 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
 
       <div className="flex items-center gap-2">
         {checkingStatus ? (
-          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+          <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin text-muted-foreground" />
         ) : (
           <button
-            onClick={() => onToggle(file, !!isEmergencyFile)}
+            onClick={() => onToggle(File01Icon, !!isEmergencyFile)}
             disabled={isProcessing}
             className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
               isEmergencyFile
@@ -272,11 +273,11 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
             } disabled:opacity-50`}
           >
             {isProcessing ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
             ) : isEmergencyFile ? (
-              <EyeOff className="w-4 h-4" />
+              <Icon icon={ViewOffSlashIcon} className="w-4 h-4" />
             ) : (
-              <Eye className="w-4 h-4" />
+              <Icon icon={ViewIcon} className="w-4 h-4" />
             )}
             <span className="text-sm">
               {isEmergencyFile ? 'Remove Access' : 'Add Access'}

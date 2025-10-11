@@ -1,5 +1,6 @@
 import React from 'react';
-import { FolderIcon, Clock } from 'lucide-react';
+import { Folder01Icon, Clock01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
 
 interface FrequentFoldersProps {
@@ -31,7 +32,7 @@ export const FrequentFolders: React.FC<FrequentFoldersProps> = ({
     return (
       <div className={`${className}`}>
         <div className="flex items-center gap-2 mb-3">
-          <Clock className="w-4 h-4 text-muted-foreground" />
+          <Icon icon={Clock01Icon} className="w-4 h-4 text-muted-foreground" />
           <h3 className="text-sm font-medium text-foreground">Recent Folders</h3>
         </div>
         <div className="space-y-2">
@@ -55,11 +56,11 @@ export const FrequentFolders: React.FC<FrequentFoldersProps> = ({
     return (
       <div className={`${className}`}>
         <div className="flex items-center gap-2 mb-3">
-          <Clock className="w-4 h-4 text-muted-foreground" />
+          <Icon icon={Clock01Icon} className="w-4 h-4 text-muted-foreground" />
           <h3 className="text-sm font-medium text-foreground">Recent Folders</h3>
         </div>
         <div className="text-center py-4">
-          <FolderIcon className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+          <Icon icon={Folder01Icon} className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
           <p className="text-xs text-muted-foreground">No folders created yet</p>
         </div>
       </div>
@@ -69,7 +70,7 @@ export const FrequentFolders: React.FC<FrequentFoldersProps> = ({
   return (
     <div className={`${className}`}>
       <div className="flex items-center gap-2 mb-3">
-        <Clock className="w-4 h-4 text-muted-foreground" />
+        <Icon icon={Clock01Icon} className="w-4 h-4 text-muted-foreground" />
         <h3 className="text-sm font-medium text-foreground">Recent Folders</h3>
       </div>
       
@@ -81,7 +82,7 @@ export const FrequentFolders: React.FC<FrequentFoldersProps> = ({
             className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors text-left group"
           >
             <div className="bg-blue-500/10 rounded-lg p-1.5">
-              <FolderIcon className="w-4 h-4 text-blue-500" />
+              <Icon icon={Folder01Icon} className="w-4 h-4 text-blue-500" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground truncate group-hover:text-primary">

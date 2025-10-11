@@ -3,19 +3,19 @@ import { useAccount } from 'wagmi';
 import { useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
 import { 
-  FileText,
-  FolderIcon,
-  Grid,
-  List,
-  Download,
-  Loader2,
-  AlertCircle,
-  MoreVertical,
-  File,
-  Share2,
-  Users,
-  ChevronDown
-} from 'lucide-react';
+  File01Icon,
+  Folder01Icon,
+  GridIcon,
+  ListViewIcon,
+  Download01Icon,
+  Loading03Icon,
+  AlertCircleIcon,
+  MoreVerticalIcon,
+  Share08Icon,
+  UserMultiple02Icon,
+  ArrowDown01Icon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Header } from './Header';
 import { ShareModal, FileActionsDropdown, RenameModal } from './modals';
 
@@ -163,7 +163,7 @@ export const SharedWithMe: React.FC = () => {
               <p className="text-3xl font-medium text-foreground">{totalSharedFiles}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared Files</p>
             </div>
-            <FileText className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
 
           <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
@@ -171,7 +171,7 @@ export const SharedWithMe: React.FC = () => {
               <p className="text-3xl font-medium text-foreground">{totalSharedFolders}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared Folders</p>
             </div>
-            <FolderIcon className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Folder01Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
 
           <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
@@ -179,14 +179,14 @@ export const SharedWithMe: React.FC = () => {
               <p className="text-3xl font-medium text-foreground">{totalSharedFiles + totalSharedFolders}</p>
               <p className="text-xs text-muted-foreground mt-1">Total Shared</p>
             </div>
-            <Users className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={UserMultiple02Icon} className="w-8 h-8 text-muted-foreground" />
           </div>
         </div>
 
         {/* Error Messages */}
         {error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             {error}
           </div>
         )}
@@ -194,7 +194,7 @@ export const SharedWithMe: React.FC = () => {
         {/* Folder Manager Error */}
         {folderManager.error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             Folder Error: {folderManager.error}
           </div>
         )}
@@ -202,14 +202,14 @@ export const SharedWithMe: React.FC = () => {
         {/* Download Status */}
         {downloadState.isDownloading && (
           <div className="mb-4 bg-primary/10 border border-primary/20 text-primary px-4 py-3 rounded-lg flex items-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
             {downloadState.progress}
           </div>
         )}
 
         {downloadState.error && (
           <div className="mb-4 bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-lg flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
+            <Icon icon={AlertCircleIcon} className="w-4 h-4" />
             {downloadState.error}
           </div>
         )}
@@ -218,7 +218,7 @@ export const SharedWithMe: React.FC = () => {
         {sharedFolders.length > 0 && (
           <section className="mb-8">
             <div className="flex items-center gap-2 mb-4">
-              <ChevronDown className="w-5 h-5 text-muted-foreground" />
+              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
               <h2 className="text-base font-medium text-foreground">Shared Folders</h2>
             </div>
             
@@ -230,7 +230,7 @@ export const SharedWithMe: React.FC = () => {
                   className="bg-card border border-border rounded-xl p-4 hover:bg-accent/30 transition-all cursor-pointer group"
                 >
                   <div className="flex items-start justify-between mb-3">
-                    <FolderIcon className="w-10 h-10 text-green-500" />
+                    <Icon icon={Folder01Icon} className="w-10 h-10 text-green-500" />
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
@@ -238,7 +238,7 @@ export const SharedWithMe: React.FC = () => {
                       }}
                       className="opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
                   <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
@@ -260,7 +260,7 @@ export const SharedWithMe: React.FC = () => {
         <section>
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <ChevronDown className="w-5 h-5 text-muted-foreground" />
+              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
               <h2 className="text-base font-medium text-foreground">Shared Files</h2>
             </div>
             <div className="flex items-center gap-2">
@@ -270,7 +270,7 @@ export const SharedWithMe: React.FC = () => {
                   viewMode === 'list' ? 'bg-accent' : 'hover:bg-accent/50'
                 }`}
               >
-                <List className="w-4 h-4 text-foreground" />
+                <Icon icon={ListViewIcon} className="w-4 h-4 text-foreground" />
               </button>
               <button
                 onClick={() => setViewMode('grid')}
@@ -278,18 +278,18 @@ export const SharedWithMe: React.FC = () => {
                   viewMode === 'grid' ? 'bg-accent' : 'hover:bg-accent/50'
                 }`}
               >
-                <Grid className="w-4 h-4 text-foreground" />
+                <Icon icon={GridIcon} className="w-4 h-4 text-foreground" />
               </button>
             </div>
           </div>
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin text-primary" />
             </div>
           ) : sharedFolders.length === 0 && sharedFiles.length === 0 ? (
             <div className="text-center py-16 bg-card rounded-xl border border-border">
-              <Share2 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <Icon icon={Share08Icon} className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-2">No shared content yet.</p>
               <p className="text-sm text-muted-foreground">
                 Files and folders shared with you will appear here.
@@ -304,7 +304,7 @@ export const SharedWithMe: React.FC = () => {
                 >
                   {/* File Preview */}
                   <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <File className="w-12 h-12 text-[#0EA5E9]" />
+                    <Icon icon={File01Icon} className="w-12 h-12 text-[#0EA5E9]" />
                   </div>
 
                   {/* File Info */}
@@ -330,14 +330,14 @@ export const SharedWithMe: React.FC = () => {
                       disabled={downloadState.isDownloading}
                       className="flex-1 bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
                     >
-                      <Download className="w-3 h-3" />
+                      <Icon icon={Download01Icon} className="w-3 h-3" />
                       Download
                     </button>
                     <button
                       onClick={(e) => handleOpenFileActions(e, file)}
                       className="p-1.5 hover:bg-accent rounded-lg transition-colors"
                     >
-                      <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export const SharedWithMe: React.FC = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3 flex-1">
                       <div className="bg-accent/30 rounded-lg p-2">
-                        <File className="w-6 h-6 text-[#0EA5E9]" />
+                        <Icon icon={File01Icon} className="w-6 h-6 text-[#0EA5E9]" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate">
@@ -382,12 +382,12 @@ export const SharedWithMe: React.FC = () => {
                       >
                         {downloadState.isDownloading ? (
                           <>
-                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <Icon icon={Loading03Icon} className="w-3 h-3 animate-spin" />
                             Downloading...
                           </>
                         ) : (
                           <>
-                            <Download className="w-3 h-3" />
+                            <Icon icon={Download01Icon} className="w-3 h-3" />
                             Download
                           </>
                         )}
@@ -397,7 +397,7 @@ export const SharedWithMe: React.FC = () => {
                         onClick={(e) => handleOpenFileActions(e, file)}
                         className="p-2 hover:bg-accent rounded-lg transition-colors"
                       >
-                        <MoreVertical className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                   </div>

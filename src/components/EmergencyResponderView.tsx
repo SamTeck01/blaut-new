@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  Shield, 
-  File,
-  Download,
-  Clock,
-  User,
-  AlertTriangle,
-  Loader2,
-  CheckCircle,
-  X
-} from 'lucide-react';
+  FolderSecurityIcon, 
+  File01Icon,
+  Download01Icon,
+  Clock01Icon,
+  User02Icon,
+  Alert01Icon,
+  Loading03Icon,
+  CheckmarkCircle02Icon,
+  Cancel01Icon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Header } from './Header';
 import { getEmergencyFilesForResponder } from '../utils/emergencyAccess';
 // import { downloadFile } from '../utils/file';
@@ -143,7 +144,7 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
         <div className="bg-card rounded-lg border border-border p-6">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
-              <Shield className="w-6 h-6 text-red-600" />
+              <Icon icon={FolderSecurityIcon} className="w-6 h-6 text-red-600" />
             </div>
             <div>
               <h1 className="text-2xl font-bold text-foreground">Emergency File Access</h1>
@@ -157,7 +158,7 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
         {/* Emergency Notice */}
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+            <Icon icon={Alert01Icon} className="w-5 h-5 text-red-600 mt-0.5" />
             <div className="text-sm text-red-800 dark:text-red-200">
               <p className="font-medium mb-1">Emergency Access Protocol Active</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
@@ -181,11 +182,11 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
           }`}>
             <div className="flex items-center gap-2">
               {message.type === 'success' ? (
-                <CheckCircle className="w-4 h-4" />
+                <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
               ) : message.type === 'error' ? (
-                <X className="w-4 h-4" />
+                <Icon icon={Cancel01Icon} className="w-4 h-4" />
               ) : (
-                <AlertTriangle className="w-4 h-4" />
+                <Icon icon={Alert01Icon} className="w-4 h-4" />
               )}
               <span className="text-sm">{message.text}</span>
             </div>
@@ -196,7 +197,7 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
         <div className="bg-card rounded-lg border border-border p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <File className="w-6 h-6 text-blue-500" />
+              <Icon icon={File01Icon} className="w-6 h-6 text-blue-500" />
               <div>
                 <h3 className="text-xl font-semibold text-foreground">
                   Emergency Accessible Files ({emergencyFiles.length})
@@ -210,12 +211,12 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
 
           {loading ? (
             <div className="text-center py-8">
-              <Loader2 className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
+              <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-blue-600" />
               <p className="text-muted-foreground">Loading emergency files...</p>
             </div>
           ) : Object.keys(filesByOwner).length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <Shield className="w-12 h-12 mx-auto mb-3 opacity-50" />
+              <Icon icon={FolderSecurityIcon} className="w-12 h-12 mx-auto mb-3 opacity-50" />
               <p>No emergency files available</p>
               <p className="text-sm">You may not be authorized as an emergency responder</p>
             </div>
@@ -225,7 +226,7 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
                 <div key={ownerAddress} className="border border-border rounded-lg p-4">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center">
-                      <User className="w-4 h-4 text-blue-600" />
+                      <Icon icon={User02Icon} className="w-4 h-4 text-blue-600" />
                     </div>
                     <div>
                       <p className="font-medium text-foreground">
@@ -242,14 +243,14 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
                       <div key={file.id} className="flex items-center justify-between p-3 bg-muted/30 rounded-lg">
                         <div className="flex items-center gap-3 flex-1">
                           <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-                            <File className="w-4 h-4 text-green-600" />
+                            <Icon icon={File01Icon} className="w-4 h-4 text-green-600" />
                           </div>
                           <div className="flex-1">
                             <p className="font-medium text-foreground">{file.name}</p>
                             <div className="flex items-center gap-4 text-sm text-muted-foreground">
                               <span>{formatFileSize(file.size)}</span>
                               <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
+                                <Icon icon={Clock01Icon} className="w-3 h-3" />
                                 Emergency access since {formatDate(file.marked_at)}
                               </span>
                             </div>
@@ -263,9 +264,9 @@ export const EmergencyResponderView: React.FC<EmergencyResponderViewProps> = ({ 
                             className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                           >
                             {downloadingFiles.has(file.id) ? (
-                              <Loader2 className="w-4 h-4 animate-spin" />
+                              <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
                             ) : (
-                              <Download className="w-4 h-4" />
+                              <Icon icon={Download01Icon} className="w-4 h-4" />
                             )}
                             <span className="text-sm">Download</span>
                           </button>

@@ -1,6 +1,7 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu01Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Sidebar } from './Sidebar';
 
 export const Layout: React.FC = () => {
@@ -62,7 +63,7 @@ export const Layout: React.FC = () => {
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 bg-card border border-border rounded-lg shadow-lg hover:bg-accent transition-colors"
           >
-            <Menu className="w-6 h-6 text-foreground" />
+            <Icon icon={Menu01Icon} className="w-6 h-6 text-foreground" />
           </button>
         </div>
         

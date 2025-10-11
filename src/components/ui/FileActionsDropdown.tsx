@@ -1,10 +1,11 @@
 import React, { useRef, useEffect } from 'react';
 import {
-  Download,
-  Trash2,
-  Share2,
-  Edit3,
-} from 'lucide-react';
+  Download01Icon,
+  Delete02Icon,
+  Share08Icon,
+  PencilEdit02Icon,
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 
 interface FileActionsDropdownProps {
   isOpen: boolean;
@@ -28,7 +29,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
   onShare,
   onRename,
   position,
-  file,
+  File01Icon,
 }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -84,7 +85,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
         onClick={() => handleAction(onDownload)}
         className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
       >
-        <Download className="w-4 h-4 text-muted-foreground" />
+        <Icon icon={Download01Icon} className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm font-medium">Download</span>
       </button>
 
@@ -94,7 +95,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
           onClick={() => handleAction(onRename)}
           className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
         >
-          <Edit3 className="w-4 h-4 text-muted-foreground" />
+          <PencilEdit02Icon className="w-4 h-4 text-muted-foreground" />
           <span className="text-sm font-medium">Rename</span>
         </button>
       )}
@@ -104,7 +105,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
         onClick={() => handleAction(onShare)}
         className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
       >
-        <Share2 className="w-4 h-4 text-muted-foreground" />
+        <Icon icon={Share08Icon} className="w-4 h-4 text-muted-foreground" />
         <span className="text-sm font-medium">Share</span>
       </button>
 
@@ -114,7 +115,7 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
           onClick={() => handleAction(onDelete)}
           className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-destructive/10 transition-colors text-left text-destructive"
         >
-          <Trash2 className="w-4 h-4" />
+          <Icon icon={Delete02Icon} className="w-4 h-4" />
           <span className="text-sm font-medium">Delete</span>
         </button>
       )}

@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { useAccount } from 'wagmi';
 import { 
-  AlertTriangle, 
-  Shield, 
-  Settings, 
-  FileText,
-  Users,
-  ArrowRight,
-  Heart
-} from 'lucide-react';
+  Alert01Icon, 
+  FolderSecurityIcon, 
+  Settings02Icon, 
+  File01Icon,
+  UserMultiple02Icon,
+  ArrowRight01Icon,
+  FavouriteIcon
+} from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { EmergencyManagement } from './EmergencyManagement';
 import { EmergencyDashboard } from './EmergencyDashboard';
 import { Header } from './Header';
@@ -23,7 +24,7 @@ export const EmergencyAccess: React.FC = () => {
     return (
       <div className="max-w-2xl mx-auto p-6">
         <div className="bg-card rounded-lg border border-border p-6 text-center">
-          <Shield className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <Icon icon={FolderSecurityIcon} className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground mb-2">
             Emergency Access System
           </h3>
@@ -60,7 +61,7 @@ export const EmergencyAccess: React.FC = () => {
         {/* Header */}
         <div className="bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-200 dark:border-red-800 rounded-lg p-6">
           <div className="flex items-center gap-3 mb-4">
-            <AlertTriangle className="w-8 h-8 text-red-500" />
+            <Icon icon={Alert01Icon} className="w-8 h-8 text-red-500" />
             <div>
               <h2 className="text-2xl font-bold text-foreground">
                 Emergency Access System
@@ -79,7 +80,7 @@ export const EmergencyAccess: React.FC = () => {
              onClick={() => setCurrentView('management')}>
           <div className="flex items-center gap-4 mb-4">
             <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-              <Settings className="w-6 h-6 text-blue-600" />
+              <Icon icon={Settings02Icon} className="w-6 h-6 text-blue-600" />
             </div>
             <div className="flex-1">
               <h3 className="text-lg font-semibold text-foreground">
@@ -89,20 +90,20 @@ export const EmergencyAccess: React.FC = () => {
                 Set up who can access your files during emergencies
               </p>
             </div>
-            <ArrowRight className="w-5 h-5 text-muted-foreground" />
+            <Icon icon={ArrowRight01Icon} className="w-5 h-5 text-muted-foreground" />
           </div>
           
           <div className="space-y-2 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4" />
+              <Icon icon={UserMultiple02Icon} className="w-4 h-4" />
               <span>Add emergency responders (doctors, family)</span>
             </div>
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4" />
+              <Icon icon={File01Icon} className="w-4 h-4" />
               <span>Mark files as emergency accessible</span>
             </div>
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4" />
+              <Icon icon={FolderSecurityIcon} className="w-4 h-4" />
               <span>Control who can access what files</span>
             </div>
           </div>
@@ -113,7 +114,7 @@ export const EmergencyAccess: React.FC = () => {
              onClick={() => setCurrentView('dashboard')}>
           <div className="flex items-center gap-4 mb-4">
             <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-              <Heart className="w-6 h-6 text-red-600" />
+              <Icon icon={FavouriteIcon} className="w-6 h-6 text-red-600" />
             </div>
             <div className="flex-1">
               <h3 className="text-lg font-semibold text-foreground">
@@ -123,20 +124,20 @@ export const EmergencyAccess: React.FC = () => {
                 Access files during medical emergencies
               </p>
             </div>
-            <ArrowRight className="w-5 h-5 text-muted-foreground" />
+            <Icon icon={ArrowRight01Icon} className="w-5 h-5 text-muted-foreground" />
           </div>
           
           <div className="space-y-2 text-sm text-muted-foreground">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4" />
+              <Icon icon={File01Icon} className="w-4 h-4" />
               <span>View emergency accessible files</span>
             </div>
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4" />
+              <Icon icon={Alert01Icon} className="w-4 h-4" />
               <span>Download critical medical information</span>
             </div>
             <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4" />
+              <Icon icon={FolderSecurityIcon} className="w-4 h-4" />
               <span>All access logged for compliance</span>
             </div>
           </div>
