@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-contract FileStorageV2 {
+contract FileStorageV3 {
     struct FileInfo {
         address owner;
         string fileHash;
@@ -236,6 +236,10 @@ contract FileStorageV2 {
     
     function isMyEmergencyResponder(address _responder) external view returns (bool) {
         return userEmergencyResponders[msg.sender][_responder];
+    }
+
+    function getEmergencyRespondersFor(address _user) external view returns (address[] memory) {
+        return userRespondersList[_user];
     }
     
     // Mark existing file as emergency accessible
