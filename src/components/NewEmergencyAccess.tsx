@@ -17,7 +17,7 @@ import {
   Search01Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { useEmergencyAccess, useGetMyEmergencyResponders } from '../lib/hooks/useEmergencyAccess';
+import { useEmergencyAccess, useGetMyEmergencyResponders, useGetEmergencyRespondersWithNicknames } from '../lib/hooks/useEmergencyAccess';
 import { getEmergencyFilesForResponder, grantEmergencyAccessToResponder } from '../utils/emergencyAccess';
 import { EmergencyFileManager } from './EmergencyFileManager';
 import { supabase } from '../lib/supabase';
@@ -66,10 +66,19 @@ export const NewEmergencyAccess: React.FC = () => {
 
   const { addEmergencyResponder, removeEmergencyResponder, isPending } = useEmergencyAccess();
   const { data: contractResponders, isLoading: loadingResponders, refetch } = useGetMyEmergencyResponders(address);
+  const { data: respondersWithNicknames, isLoading: loadingNicknames, refetch: refetchNicknames } = useGetEmergencyRespondersWithNicknames(address);
 
-  // Load responders from contract
+  // Load responders from contract with nicknames
   useEffect(() => {
-    if (contractResponders && Array.isArray(contractResponders)) {
+    if (respondersWithNicknames?.respondersWithNicknames) {
+      const formattedResponders = respondersWithNicknames.respondersWithNicknames.map((responder) => ({
+        address: responder.address,
+        addedAt: new Date().toISOString().split('T')[0], // We could enhance this with actual timestamps later
+        nickname: responder.nickname || `Responder ${responder.address.slice(-4)}`
+      }));
+      setResponders(formattedResponders);
+    } else if (contractResponders && Array.isArray(contractResponders)) {
+      // Fallback to old method if new method fails
       const formattedResponders = contractResponders.map((addr: string) => {
         const existingResponder = responders.find(r => r.address === addr);
         return {
@@ -82,7 +91,7 @@ export const NewEmergencyAccess: React.FC = () => {
     } else {
       setResponders([]);
     }
-  }, [contractResponders]);
+  }, [respondersWithNicknames, contractResponders]);
 
   // Load shared files when switching to shared tab
   useEffect(() => {
@@ -137,8 +146,8 @@ export const NewEmergencyAccess: React.FC = () => {
       throw new Error('This responder has already been added');
     }
 
-    // Step 1: Add responder to blockchain
-    await addEmergencyResponder(responderAddress);
+    // Step 1: Add responder to blockchain with nickname
+    await addEmergencyResponder(responderAddress, nickname);
     
     // Step 2: Create file_access entries for all emergency accessible files
     if (address) {
@@ -157,7 +166,10 @@ export const NewEmergencyAccess: React.FC = () => {
     }
     
     setMessage({ type: 'success', text: 'Emergency responder added and file access granted!' });
-    setTimeout(() => refetch(), 3000);
+    setTimeout(() => {
+      refetch();
+      refetchNicknames();
+    }, 3000);
   };
 
   const handleRemoveResponder = async (responderAddress: string) => {
@@ -166,7 +178,10 @@ export const NewEmergencyAccess: React.FC = () => {
     try {
       await removeEmergencyResponder(responderAddress);
       setMessage({ type: 'success', text: 'Emergency responder removed successfully!' });
-      setTimeout(() => refetch(), 2000);
+      setTimeout(() => {
+        refetch();
+        refetchNicknames();
+      }, 2000);
     } catch (error) {
       console.error('Failed to remove emergency responder:', error);
       setMessage({ type: 'error', text: 'Failed to remove emergency responder' });
@@ -390,7 +405,7 @@ export const NewEmergencyAccess: React.FC = () => {
                     </div>
                   )}
                   
-                  {loadingResponders ? (
+                  {(loadingResponders || loadingNicknames) ? (
                     <div className="text-center py-12">
                       <Icon icon={Loading03Icon} className="w-8 h-8 animate-spin mx-auto mb-3 text-primary" />
                       <p className="text-muted-foreground">Loading trusted contacts...</p>

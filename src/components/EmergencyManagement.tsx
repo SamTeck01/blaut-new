@@ -72,7 +72,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({ onBack
     }
 
     try {
-      await addEmergencyResponder(newResponderAddress);
+      await addEmergencyResponder(newResponderAddress, newResponderNickname);
       
       setNewResponderAddress('');
       setNewResponderNickname('');

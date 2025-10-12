@@ -187,29 +187,36 @@ contract FileStorageV3 {
     // Emergency access system
     mapping(address => mapping(address => bool)) public userEmergencyResponders; // user => responder => authorized
     mapping(address => address[]) public userRespondersList; // user => list of their responders
+    mapping(address => mapping(address => string)) public userResponderNicknames; // user => responder => nickname
     mapping(uint256 => bool) public isEmergencyFile; // fileId => is emergency accessible
     
     // Events for emergency access
-    event EmergencyResponderAdded(address indexed user, address indexed responder);
+    event EmergencyResponderAdded(address indexed user, address indexed responder, string nickname);
     event EmergencyResponderRemoved(address indexed user, address indexed responder);
     event EmergencyFileMarked(uint256 indexed fileId, address indexed owner);
     event EmergencyFileUnmarked(uint256 indexed fileId, address indexed owner);
     
     // User manages their own emergency responders
-    function addEmergencyResponder(address _responder) external {
+    function addEmergencyResponder(address _responder, string memory _nickname) external {
         require(_responder != msg.sender, "Cannot add yourself as emergency responder");
         require(!userEmergencyResponders[msg.sender][_responder], "Already added as emergency responder");
+        require(bytes(_nickname).length > 0, "Nickname cannot be empty");
+        require(bytes(_nickname).length <= 50, "Nickname too long (max 50 characters)");
         
         userEmergencyResponders[msg.sender][_responder] = true;
         userRespondersList[msg.sender].push(_responder);
+        userResponderNicknames[msg.sender][_responder] = _nickname;
         
-        emit EmergencyResponderAdded(msg.sender, _responder);
+        emit EmergencyResponderAdded(msg.sender, _responder, _nickname);
     }
     
     function removeEmergencyResponder(address _responder) external {
         require(userEmergencyResponders[msg.sender][_responder], "Not an emergency responder");
         
         userEmergencyResponders[msg.sender][_responder] = false;
+        
+        // Remove nickname
+        delete userResponderNicknames[msg.sender][_responder];
         
         // Remove ALL occurrences from list (fix for potential duplicates)
         address[] storage responders = userRespondersList[msg.sender];
@@ -337,6 +344,31 @@ contract FileStorageV3 {
         
         for (uint256 i = 0; i < uniqueCount; i++) {
             users.push(uniqueUsers[i]);
+        }
+    }
+    
+    // Get nickname for a specific emergency responder
+    function getResponderNickname(address _user, address _responder) external view returns (string memory) {
+        require(userEmergencyResponders[_user][_responder], "Not an emergency responder");
+        return userResponderNicknames[_user][_responder];
+    }
+    
+    // Update nickname for an existing emergency responder
+    function updateResponderNickname(address _responder, string memory _newNickname) external {
+        require(userEmergencyResponders[msg.sender][_responder], "Not an emergency responder");
+        require(bytes(_newNickname).length > 0, "Nickname cannot be empty");
+        require(bytes(_newNickname).length <= 50, "Nickname too long (max 50 characters)");
+        
+        userResponderNicknames[msg.sender][_responder] = _newNickname;
+    }
+    
+    // Get list of emergency responders with their nicknames for a user
+    function getEmergencyRespondersWithNicknames(address _user) external view returns (address[] memory responders, string[] memory nicknames) {
+        responders = userRespondersList[_user];
+        nicknames = new string[](responders.length);
+        
+        for (uint256 i = 0; i < responders.length; i++) {
+            nicknames[i] = userResponderNicknames[_user][responders[i]];
         }
     }
 }

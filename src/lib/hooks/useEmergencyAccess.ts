@@ -6,13 +6,13 @@ export const useEmergencyAccess = () => {
   const { writeContract, isPending, error, isSuccess, data: hash } = useWriteContract();
 
   // Write functions
-  const addEmergencyResponder = async (responderAddress: string) => {
-    console.log('🚀 Adding emergency responder:', responderAddress);
+  const addEmergencyResponder = async (responderAddress: string, nickname: string) => {
+    console.log('🚀 Adding emergency responder:', responderAddress, 'with nickname:', nickname);
     return writeContract({
       address: CONTRACT_ADDRESS,
       abi,
       functionName: 'addEmergencyResponder',
-      args: [responderAddress as `0x${string}`],
+      args: [responderAddress as `0x${string}`, nickname],
     });
   };
 
@@ -55,12 +55,23 @@ export const useEmergencyAccess = () => {
     });
   };
 
+  const updateResponderNickname = async (responderAddress: string, newNickname: string) => {
+    console.log('✏️ Updating responder nickname:', responderAddress, 'to:', newNickname);
+    return writeContract({
+      address: CONTRACT_ADDRESS,
+      abi,
+      functionName: 'updateResponderNickname',
+      args: [responderAddress as `0x${string}`, newNickname],
+    });
+  };
+
   return {
     addEmergencyResponder,
     removeEmergencyResponder,
     markFileAsEmergency,
     unmarkFileAsEmergency,
     cleanupFileAccess,
+    updateResponderNickname,
     isPending,
     isSuccess,
     error,
@@ -143,6 +154,48 @@ export const useGetEmergencyAccessibleFiles = (address?: string) => {
     functionName: 'getEmergencyAccessibleFiles',
     args: [],
     query: { enabled: !!address },
+  });
+};
+
+// New hook to get emergency responders with nicknames
+export const useGetEmergencyRespondersWithNicknames = (userAddress?: `0x${string}`) => {
+  const result = useReadContract({
+    address: CONTRACT_ADDRESS,
+    abi,
+    functionName: 'getEmergencyRespondersWithNicknames',
+    args: userAddress ? [userAddress] : undefined,
+    query: { 
+      enabled: !!userAddress,
+      refetchInterval: 5000,
+      staleTime: 0,
+    },
+  });
+
+  // Transform the result into a more usable format
+  const processedData = result.data ? {
+    responders: result.data[0] as `0x${string}`[],
+    nicknames: result.data[1] as string[],
+    // Combine into objects for easier use
+    respondersWithNicknames: (result.data[0] as `0x${string}`[]).map((address, index) => ({
+      address,
+      nickname: (result.data[1] as string[])[index]
+    }))
+  } : null;
+
+  return {
+    ...result,
+    data: processedData
+  };
+};
+
+// Hook to get individual responder nickname
+export const useGetResponderNickname = (userAddress?: `0x${string}`, responderAddress?: `0x${string}`) => {
+  return useReadContract({
+    address: CONTRACT_ADDRESS,
+    abi,
+    functionName: 'getResponderNickname',
+    args: userAddress && responderAddress ? [userAddress, responderAddress] : undefined,
+    query: { enabled: !!userAddress && !!responderAddress },
   });
 };
 

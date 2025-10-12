@@ -89,6 +89,12 @@ export const abi = [
 				"internalType": "address",
 				"name": "responder",
 				"type": "address"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "nickname",
+				"type": "string"
 			}
 		],
 		"name": "EmergencyResponderAdded",
@@ -188,6 +194,11 @@ export const abi = [
 				"internalType": "address",
 				"name": "_responder",
 				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "_nickname",
+				"type": "string"
 			}
 		],
 		"name": "addEmergencyResponder",
@@ -308,6 +319,30 @@ export const abi = [
 	{
 		"inputs": [
 			{
+				"internalType": "address",
+				"name": "_user",
+				"type": "address"
+			}
+		],
+		"name": "getEmergencyRespondersWithNicknames",
+		"outputs": [
+			{
+				"internalType": "address[]",
+				"name": "responders",
+				"type": "address[]"
+			},
+			{
+				"internalType": "string[]",
+				"name": "nicknames",
+				"type": "string[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "uint256",
 				"name": "_id",
 				"type": "uint256"
@@ -361,6 +396,30 @@ export const abi = [
 				"internalType": "address[]",
 				"name": "",
 				"type": "address[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "_user",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "_responder",
+				"type": "address"
+			}
+		],
+		"name": "getResponderNickname",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
 			}
 		],
 		"stateMutability": "view",
@@ -529,6 +588,24 @@ export const abi = [
 	{
 		"inputs": [
 			{
+				"internalType": "address",
+				"name": "_responder",
+				"type": "address"
+			},
+			{
+				"internalType": "string",
+				"name": "_newNickname",
+				"type": "string"
+			}
+		],
+		"name": "updateResponderNickname",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
 				"internalType": "string",
 				"name": "_fileHash",
 				"type": "string"
@@ -573,6 +650,30 @@ export const abi = [
 				"internalType": "bool",
 				"name": "",
 				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			},
+			{
+				"internalType": "address",
+				"name": "",
+				"type": "address"
+			}
+		],
+		"name": "userResponderNicknames",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
 			}
 		],
 		"stateMutability": "view",
