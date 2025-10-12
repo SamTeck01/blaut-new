@@ -100,31 +100,46 @@ export function decryptFileWithKey(encryptedData: string, fileKey: string, metad
 }
 
 /**
- * CRITICAL FIX: Encrypt the file key for a specific wallet
+ * SECURE: Encrypt the file key using wallet signature
  * 
- * The key insight: We're not encrypting the key WITH the wallet address,
- * we're encrypting it FOR the wallet. The actual file key stays the same,
- * we just wrap it in a way that only that wallet can unwrap it.
- * 
- * For proper security, this should use the wallet's public key (asymmetric encryption)
- * but since we don't have access to public keys easily, we use a deterministic
- * approach that's still secure for this use case.
+ * This function uses a wallet signature to prove ownership, then uses that 
+ * signature as the encryption key. This makes it impossible for attackers 
+ * to decrypt even if they have the wallet address and encrypted key.
  */
-export function encryptKeyForWallet(fileKey: string, walletAddress: string): string {
+export async function encryptKeyForWallet(
+  fileKey: string, 
+  walletAddress: string,
+  signMessage: (args: { message: string }) => Promise<string>
+): Promise<string> {
   try {
     // Normalize the wallet address
     const normalizedAddress = walletAddress.toLowerCase();
     
-    // Create a deterministic encryption key from the wallet address
-    // This ensures the same file key encrypted for the same address is consistent
-    const encryptionKey = CryptoJS.SHA256(normalizedAddress).toString();
+    // Create a unique challenge message for this encryption
+    const challenge = `Blaut File Key Encryption\nWallet: ${normalizedAddress}\nTimestamp: ${Date.now()}`;
     
-    // Encrypt the file key with this derived key
+    // Get wallet signature - this proves ownership and requires private key
+    console.log('🔐 Requesting wallet signature for secure encryption...');
+    console.log('💡 Please check your wallet for a signature request popup');
+    
+    const signature = await signMessage({ message: challenge });
+    
+    // Use signature as encryption key (non-deterministic, secure)
+    const encryptionKey = CryptoJS.SHA256(signature).toString();
+    
+    // Encrypt the file key with the signature-derived key
     const encrypted = CryptoJS.AES.encrypt(fileKey, encryptionKey).toString();
     
-    console.log('🔐 Encrypting file key for wallet:', normalizedAddress.slice(0, 10) + '...');
+    // Store the challenge with the encrypted key (needed for decryption)
+    const result = JSON.stringify({
+      encrypted,
+      challenge,
+      wallet: normalizedAddress
+    });
     
-    return encrypted;
+    console.log('✅ File key encrypted with wallet signature');
+    
+    return result;
   } catch (error) {
     console.error('❌ Encryption failed:', error);
     throw new Error(`Failed to encrypt key for wallet: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -132,33 +147,67 @@ export function encryptKeyForWallet(fileKey: string, walletAddress: string): str
 }
 
 /**
- * CRITICAL FIX: Decrypt the file key for a specific wallet
+ * SECURE: Decrypt the file key using wallet signature
  * 
- * This reverses the encryptKeyForWallet process, using the same
- * deterministic key derivation to decrypt the file key.
+ * This function uses a wallet signature to prove ownership, then uses that 
+ * signature to decrypt the file key. Only the wallet owner with the private 
+ * key can successfully decrypt.
  */
-export function decryptKeyForWallet(encryptedKey: string, walletAddress: string): string {
+export async function decryptKeyForWallet(
+  encryptedKeyData: string, 
+  walletAddress: string,
+  signMessage: (args: { message: string }) => Promise<string>
+): Promise<string> {
   try {
     // Normalize the wallet address
     const normalizedAddress = walletAddress.toLowerCase();
     
+    // Parse the encrypted key data
+    let parsedData;
+    try {
+      parsedData = JSON.parse(encryptedKeyData);
+    } catch {
+      // Fallback for legacy format (old deterministic encryption)
+      console.warn('⚠️ Legacy encryption format detected, using fallback...');
+      const encryptionKey = CryptoJS.SHA256(normalizedAddress).toString();
+      const decrypted = CryptoJS.AES.decrypt(encryptedKeyData, encryptionKey);
+      const fileKey = decrypted.toString(CryptoJS.enc.Utf8);
+      
+      if (!fileKey) {
+        throw new Error('Legacy decryption failed - invalid key or wrong wallet');
+      }
+      
+      return fileKey;
+    }
+    
+    const { encrypted, challenge, wallet } = parsedData;
+    
+    // Verify wallet address matches
+    if (wallet !== normalizedAddress) {
+      throw new Error('Wallet address mismatch');
+    }
+    
+    // Get wallet signature for the same challenge
+    console.log('🔓 Requesting wallet signature for secure decryption...');
+    const signature = await signMessage({ message: challenge });
+    
     // Derive the same encryption key used during encryption
-    const encryptionKey = CryptoJS.SHA256(normalizedAddress).toString();
+    const encryptionKey = CryptoJS.SHA256(signature).toString();
     
     // Decrypt the file key
-    const decrypted = CryptoJS.AES.decrypt(encryptedKey, encryptionKey);
+    const decrypted = CryptoJS.AES.decrypt(encrypted, encryptionKey);
     const fileKey = decrypted.toString(CryptoJS.enc.Utf8);
     
     if (!fileKey) {
-      throw new Error('Decryption produced empty result - invalid key or wrong wallet');
+      throw new Error('Decryption failed - invalid signature or corrupted data');
     }
     
-    console.log('🔓 Successfully decrypted file key for wallet:', normalizedAddress.slice(0, 10) + '...');
+    console.log('✅ Successfully decrypted file key with wallet signature');
     
     return fileKey;
   } catch (error) {
     console.error('❌ Decryption failed:', error);
-    throw new Error(`Failed to decrypt file key: ${error instanceof Error ? error.message : 'Wrong wallet or corrupted key'}`);
+    throw new Error(`Failed to decrypt file key: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }
 

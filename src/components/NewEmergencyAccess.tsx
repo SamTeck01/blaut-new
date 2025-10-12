@@ -19,12 +19,15 @@ import {
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useEmergencyAccess, useGetMyEmergencyResponders } from '../lib/hooks/useEmergencyAccess';
 import { getEmergencyFilesForResponder, grantEmergencyAccessToResponder } from '../utils/emergencyAccess';
+import { getEncryptedKeyForUser, downloadEncryptedFile } from '../utils/file';
+import { decryptSharedKey, decryptFileWithKey } from '../lib/crypto';
 import { EmergencyFileManager } from './EmergencyFileManager';
 import { supabase } from '../lib/supabase';
 import { Header } from '../components/Header';
 import EmergencyAccessIllustration from '../assets/img/EmergencyAccessIllustration.svg';
 import { AddTrustedContactModal } from './modals/AddTrustedContactModal';
 import { useFileManager } from '@/lib/hooks';
+import { useSignMessage } from 'wagmi';
 
 interface EmergencyResponder {
   address: string;
@@ -61,6 +64,7 @@ export const NewEmergencyAccess: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [grantingAccess, setGrantingAccess] = useState<Set<string>>(new Set());
   const { downloadFile } = useFileManager();
+  const { signMessageAsync } = useSignMessage();
 
   const { addEmergencyResponder, removeEmergencyResponder, isPending } = useEmergencyAccess();
   const { data: contractResponders, isLoading: loadingResponders, refetch } = useGetMyEmergencyResponders(address);
@@ -141,7 +145,7 @@ export const NewEmergencyAccess: React.FC = () => {
     // Step 2: Create file_access entries for all emergency accessible files
     if (address) {
       try {
-        await grantEmergencyAccessToResponder(address, responderAddress);
+        await grantEmergencyAccessToResponder(address, responderAddress, signMessageAsync);
         console.log('✅ Emergency file access granted to responder');
       } catch (error) {
         console.error('❌ Failed to grant emergency file access:', error);
@@ -177,7 +181,7 @@ export const NewEmergencyAccess: React.FC = () => {
     setGrantingAccess(prev => new Set(prev).add(responderAddress));
 
     try {
-      await grantEmergencyAccessToResponder(address, responderAddress);
+      await grantEmergencyAccessToResponder(address, responderAddress, signMessageAsync);
       setMessage({ type: 'success', text: 'Emergency file access granted successfully!' });
     } catch (error) {
       console.error('Failed to grant emergency access:', error);
@@ -192,7 +196,7 @@ export const NewEmergencyAccess: React.FC = () => {
   };
 
   const handleDownloadFile = async (file: EmergencyAccessibleFile) => {
-    console.log("files from download.....", file)
+    console.log("🔍 DEBUG: Starting emergency file download", file);
     if (!address) {
       setMessage({ type: 'error', text: 'Wallet not connected' });
       return;
@@ -201,22 +205,56 @@ export const NewEmergencyAccess: React.FC = () => {
     setDownloadingFiles((prev) => new Set(prev).add(file.id));
 
     try {
-      // Convert EmergencyAccessibleFile to FileWithAccess format for regular download
-      const fileWithAccess = {
-        ...file,
-        shared_with: [],
-        access_type: 'shared' as const,
-        encrypted_key: undefined, // Will be fetched from file_access table
-        folder_id: null,
-        updated_at: file.created_at
-      };
-
-      await downloadFile(fileWithAccess);
-      console.log('Downloaded emergency file:', file.file_name);
+      // First, verify that the current user has access to this emergency file
+      console.log("🔍 DEBUG: Checking access for user:", address, "file:", file.id);
+      
+      const encryptedKey = await getEncryptedKeyForUser(file.id, address);
+      if (!encryptedKey) {
+        throw new Error('You do not have access to this emergency file. Emergency access may not have been granted yet.');
+      }
+      
+      console.log("🔍 DEBUG: Found encrypted key, length:", encryptedKey.length);
+      console.log("🔍 DEBUG: Encrypted key preview:", encryptedKey.substring(0, 100) + '...');
+      
+      // Try to decrypt the key using the new shared decryption method
+      console.log("🔍 DEBUG: Attempting to decrypt file key");
+      const fileKey = await decryptSharedKey(encryptedKey, address, signMessageAsync);
+      console.log("🔍 DEBUG: Successfully decrypted file key");
+      
+      // Download the encrypted file
+      console.log("🔍 DEBUG: Downloading encrypted file from:", file.file_path);
+      const encryptedContent = await downloadEncryptedFile(file.file_path);
+      console.log("🔍 DEBUG: Downloaded encrypted content, size:", encryptedContent.length);
+      
+      // Decrypt the file content
+      console.log("🔍 DEBUG: Decrypting file content");
+      const decryptedBlob = decryptFileWithKey(encryptedContent, fileKey, {
+        id: file.id,
+        name: file.file_name,
+        type: file.file_type,
+        size: file.file_size,
+        hash: file.file_hash
+      });
+      
+      // Trigger download
+      console.log("🔍 DEBUG: Creating download link");
+      const url = URL.createObjectURL(decryptedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.file_name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      console.log('✅ Downloaded emergency file:', file.file_name);
       setMessage({ type: 'success', text: `Downloaded ${file.file_name}` });
     } catch (error) {
-      console.error('Failed to download emergency file:', error);
-      setMessage({ type: 'error', text: `Failed to download ${file.file_name}. Make sure you have been granted access.` });
+      console.error('❌ Failed to download emergency file:', error);
+      setMessage({ 
+        type: 'error', 
+        text: `Failed to download ${file.file_name}. ${error instanceof Error ? error.message : 'Unknown error'}` 
+      });
     } finally {
       setDownloadingFiles((prev) => {
         const newSet = new Set(prev);

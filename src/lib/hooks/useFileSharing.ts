@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import { useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { abi, CONTRACT_ADDRESS } from '../../constant';
 import { 
@@ -18,6 +18,7 @@ export interface SharingState {
 
 export const useFileSharing = () => {
   const { address } = useAccount();
+  const { signMessageAsync } = useSignMessage();
   const { writeContract, data: hash, isPending } = useWriteContract();
   
   const [sharingState, setSharingState] = useState<SharingState>({
@@ -106,14 +107,14 @@ export const useFileSharing = () => {
       setSharingState(prev => ({ ...prev, progress: 'Decrypting file key with your wallet...' }));
       console.log('🔓 Decrypting file key for owner');
       
-      const fileKey = decryptKeyForWallet(ownerEncryptedKey, address);
+      const fileKey = await decryptKeyForWallet(ownerEncryptedKey, address, signMessageAsync);
       console.log('✅ File key decrypted successfully');
 
       // Step 3: Encrypt the file key for the new user
       setSharingState(prev => ({ ...prev, progress: 'Encrypting key for new user...' }));
       console.log('🔐 Encrypting file key for new user:', newUserAddress);
       
-      const encryptedKeyForNewUser = encryptKeyForWallet(fileKey, newUserAddress);
+      const encryptedKeyForNewUser = await encryptKeyForWallet(fileKey, newUserAddress, signMessageAsync);
       console.log('✅ File key encrypted for new user');
 
       // Step 4: Grant access on blockchain first

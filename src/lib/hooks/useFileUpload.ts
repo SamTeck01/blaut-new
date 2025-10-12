@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount, useWriteContract, useSignMessage } from 'wagmi';
 import { 
   uploadEncryptedFileToStorage, 
   saveFileMetadata, 
@@ -21,6 +21,7 @@ export interface UploadProgress {
 export const useFileUpload = () => {
   const { address } = useAccount();
   const { writeContractAsync } = useWriteContract();
+  const { signMessageAsync } = useSignMessage();
   const { data: currentFileCount, refetch: refetchFileCount } = useFileCount();
   
   const [uploadState, setUploadState] = useState<UploadProgress>({
@@ -78,26 +79,51 @@ export const useFileUpload = () => {
       );
 
       // Step 6: Encrypt and save access key for uploader
-      updateProgress('Setting up access permissions...', 80);
-      const encryptedKeyForUploader = encryptKeyForWallet(fileKey, address);
+      updateProgress('Requesting wallet signature for secure encryption...', 80);
+      
+      // Small delay to ensure progress update is visible before signature request
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      let encryptedKeyForUploader: string;
+      try {
+        encryptedKeyForUploader = await encryptKeyForWallet(fileKey, address, signMessageAsync);
+      } catch (signError) {
+        console.error('Signature failed:', signError);
+        if (signError instanceof Error && signError.message.includes('User rejected')) {
+          throw new Error('Upload cancelled: Wallet signature is required for secure file encryption');
+        }
+        throw new Error('Failed to get wallet signature. Please try again and approve the signature request in your wallet.');
+      }
+      
+      updateProgress('Saving access permissions...', 85);
       await saveFileAccess(fileId, address, encryptedKeyForUploader, address);
 
       // Step 7: Get contract file ID before upload (this will be the ID of our file)
       const contractFileId = currentFileCount ? Number(currentFileCount) : 0;
       
       // Step 8: Record on blockchain and WAIT for transaction
-      updateProgress('Recording on blockchain...', 90);
-      const txHash = await writeContractAsync({
-        address: CONTRACT_ADDRESS as `0x${string}`,
-        abi,
-        functionName: 'uploadFile',
-        args: [encryptedData.metadata.hash, [address as `0x${string}`], [encryptedKeyForUploader], isEmergencyAccessible],
-      });
+      updateProgress('Preparing blockchain transaction...', 90);
+      
+      try {
+        const txHash = await writeContractAsync({
+          address: CONTRACT_ADDRESS as `0x${string}`,
+          abi,
+          functionName: 'uploadFile',
+          args: [encryptedData.metadata.hash, [address as `0x${string}`], [encryptedKeyForUploader], isEmergencyAccessible],
+        });
 
-      console.log('✅ Blockchain transaction submitted:', txHash);
+        console.log('✅ Blockchain transaction submitted:', txHash);
+        updateProgress('Blockchain transaction confirmed!', 95);
+      } catch (blockchainError) {
+        console.error('Blockchain transaction failed:', blockchainError);
+        if (blockchainError instanceof Error && blockchainError.message.includes('User rejected')) {
+          throw new Error('Upload cancelled: Blockchain transaction is required to secure your file');
+        }
+        throw new Error('Failed to record file on blockchain. Please try again and approve the transaction in your wallet.');
+      }
 
       // Step 9: Update database with contract file ID after blockchain confirmation
-      updateProgress('Linking blockchain record...', 95);
+      updateProgress('Finalizing upload...', 97);
       try {
         await updateFileContractId(fileId, contractFileId);
         console.log('✅ Database updated with contract file ID:', contractFileId);

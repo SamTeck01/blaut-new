@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import { 
   File01Icon,
   CheckmarkCircle02Icon,
@@ -32,6 +32,7 @@ interface EmergencyFileManagerProps {
 
 export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
   const { address } = useAccount();
+  const { signMessageAsync } = useSignMessage();
   const [files, setFiles] = useState<FileItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{type: 'success' | 'error', text: string} | null>(null);
@@ -102,7 +103,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
         // Add to blockchain first
         await markFileAsEmergency(file.contract_file_id);
         // FIX: Convert file.id to string
-        await markFileAsEmergencyInDB(String(file.id), file.contract_file_id, address);
+        await markFileAsEmergencyInDB(String(file.id), file.contract_file_id, address, signMessageAsync);
         setMessage({ type: 'success', text: `Added emergency access to ${file.file_name}` });
       }
 

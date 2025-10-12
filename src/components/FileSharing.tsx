@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import { 
   encryptKeyForWallet,
   decryptKeyForWallet
@@ -14,10 +14,12 @@ import {
 interface FileSharingProps {
   file: FileWithAccess;
   onUpdate: () => void;
+  onClose: () => void;
 }
 
-export const FileSharing: React.FC<FileSharingProps> = ({ file, onUpdate }) => {
+export const FileSharing: React.FC<FileSharingProps> = ({ file, onUpdate, onClose }) => {
   const { address } = useAccount();
+  const { signMessageAsync } = useSignMessage();
   const [newUserAddress, setNewUserAddress] = useState('');
   const [isSharing, setIsSharing] = useState(false);
   const [status, setStatus] = useState('');
@@ -57,15 +59,18 @@ export const FileSharing: React.FC<FileSharingProps> = ({ file, onUpdate }) => {
         throw new Error('Could not retrieve your file key');
       }
 
-      const fileKey = decryptKeyForWallet(ownerEncryptedKey, address);
+      const fileKey = await decryptKeyForWallet(ownerEncryptedKey, address, signMessageAsync);
 
-      const encryptedKeyForNewUser = encryptKeyForWallet(fileKey, newUserAddress);
+      const encryptedKeyForNewUser = await encryptKeyForWallet(fileKey, newUserAddress, signMessageAsync);
 
       await grantFileAccess(file.id, newUserAddress, encryptedKeyForNewUser, address);
 
       setStatus(`File shared successfully with ${newUserAddress.slice(0, 6)}...${newUserAddress.slice(-4)} 🎉`);
       setNewUserAddress('');
       onUpdate(); // Refresh the file data
+      
+      // Auto-close after successful share
+      setTimeout(() => onClose(), 2000);
 
     } catch (error) {
       console.error('Sharing failed:', error);

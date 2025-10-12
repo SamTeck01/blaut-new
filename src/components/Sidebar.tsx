@@ -1,6 +1,6 @@
 import React from 'react';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon , Delete02Icon } from '@hugeicons/core-free-icons';
+import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon } from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
 import { FrequentFolders } from './FrequentFolders';
 

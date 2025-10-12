@@ -36,7 +36,8 @@ export interface EmergencyAccessibleFile {
 export async function markFileAsEmergencyInDB(
   fileId: string, 
   contractFileId: number, 
-  ownerAddress: string
+  ownerAddress: string,
+  signMessage: (args: { message: string }) => Promise<string>
 ): Promise<void> {
   try {
     console.log(`🚨 Marking file ${fileId} as emergency accessible...`);
@@ -60,7 +61,7 @@ export async function markFileAsEmergencyInDB(
 
     // Step 2: Grant access to all existing emergency responders
     try {
-      await grantEmergencyAccessToFile(fileId, ownerAddress);
+      await grantEmergencyAccessToFile(fileId, ownerAddress, signMessage);
       console.log(`🎉 Emergency access granted to all responders for file`);
     } catch (accessError) {
       console.error(`⚠️ Failed to grant emergency access to responders:`, accessError);
@@ -286,7 +287,8 @@ export async function syncEmergencyFileStatus(
  */
 export async function grantEmergencyAccessToResponder(
   ownerAddress: string,
-  responderAddress: string
+  responderAddress: string,
+  signMessage: (args: { message: string }) => Promise<string>
 ): Promise<void> {
   try {
     console.log(`🚨 Creating emergency access for responder: ${responderAddress}`);
@@ -305,10 +307,10 @@ export async function grantEmergencyAccessToResponder(
         }
 
         // Decrypt the file key using the owner's wallet
-        const fileKey = decryptKeyForWallet(ownerEncryptedKey, ownerAddress);
+        const fileKey = await decryptKeyForWallet(ownerEncryptedKey, ownerAddress, signMessage);
         
         // Re-encrypt the file key for the emergency responder
-        const responderEncryptedKey = encryptKeyForWallet(fileKey, responderAddress);
+        const responderEncryptedKey = await encryptKeyForWallet(fileKey, responderAddress, signMessage);
         
         // Grant access to the responder (creates file_access entry)
         await grantFileAccess(file.id, responderAddress, responderEncryptedKey, ownerAddress);
@@ -331,7 +333,8 @@ export async function grantEmergencyAccessToResponder(
  */
 export async function grantEmergencyAccessToFile(
   fileId: string,
-  ownerAddress: string
+  ownerAddress: string,
+  signMessage: (args: { message: string }) => Promise<string>
 ): Promise<void> {
   try {
     console.log(`🚨 Setting up emergency access for file: ${fileId}`);
@@ -360,12 +363,12 @@ export async function grantEmergencyAccessToFile(
     }
 
     // Decrypt the file key using the owner's wallet
-    const fileKey = decryptKeyForWallet(ownerEncryptedKey, ownerAddress);
+    const fileKey = await decryptKeyForWallet(ownerEncryptedKey, ownerAddress, signMessage);
 
     // Create file_access entries for each responder
     for (const responderAddress of responders) {
       try {
-        const responderEncryptedKey = encryptKeyForWallet(fileKey, responderAddress);
+        const responderEncryptedKey = await encryptKeyForWallet(fileKey, responderAddress, signMessage);
         await grantFileAccess(fileId, responderAddress, responderEncryptedKey, ownerAddress);
         console.log(`✅ Granted emergency access to responder: ${responderAddress.slice(0, 10)}...`);
       } catch (responderError) {

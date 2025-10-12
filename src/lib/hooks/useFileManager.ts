@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import { 
   getAccessibleFiles, 
   downloadEncryptedFile, 
@@ -26,6 +26,7 @@ export interface DownloadState {
 
 export const useFileManager = () => {
   const { address } = useAccount();
+  const { signMessageAsync } = useSignMessage();
   const blockchain = useBlockchainTransaction();
   
   const [state, setState] = useState<FileManagerState>({
@@ -86,7 +87,7 @@ export const useFileManager = () => {
       }
 
       setDownloadState(prev => ({ ...prev, progress: 'Decrypting access key...' }));
-      const fileKey = decryptKeyForWallet(encryptedKey, address);
+      const fileKey = await decryptKeyForWallet(encryptedKey, address, signMessageAsync);
 
       setDownloadState(prev => ({ ...prev, progress: 'Downloading file...' }));
       const encryptedContent = await downloadEncryptedFile(file.file_path);

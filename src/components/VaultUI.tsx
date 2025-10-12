@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useAccount } from 'wagmi';
+import { useAccount, useSignMessage } from 'wagmi';
 import { useFileUpload, useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
@@ -32,6 +32,7 @@ const formatFileSize = (bytes: number): string => {
 
 export const VaultUI: React.FC = () => {
   const { address } = useAccount();
+  const { signMessageAsync } = useSignMessage();
   const { uploadFile, uploadState, resetUpload } = useFileUpload();
   const { files, isLoading, refreshFiles, downloadFile, deleteFile, renameFile } = useFileManager();
   const folderManager = useFolderManager();
@@ -187,7 +188,7 @@ export const VaultUI: React.FC = () => {
       }
       
       // Re-encrypt the key for the target user
-      const encryptedKeyForTarget = encryptKeyForWallet(file.encrypted_key, targetAddress);
+      const encryptedKeyForTarget = await encryptKeyForWallet(file.encrypted_key, targetAddress, signMessageAsync);
       
       // Grant access
       await grantFileAccess(shareItem.id, targetAddress, encryptedKeyForTarget, address!);
