@@ -1,318 +1,212 @@
-# 🔐 Blaut - Decentralized Encrypted Storage Platform
+# 🛡️ **BLAULT — Secure File Storage & Emergency Management System**
 
-A comprehensive decentralized file encryption and sharing application built with React, TypeScript, Web3, and blockchain technology. Blaut implements a sophisticated 3-layer architecture for secure, trustless file storage with advanced features including folder organization, emergency access protocols, and V2 smart contract integration.
+> *“What if your medical records could save your life — even when you can’t speak for yourself?”*
 
-## 🏗️ Architecture Overview
+Blault is a decentralized platform that lets users **securely store**, **share**, and **grant emergency access** to important files.
+It ensures that your medical records, IDs, and legal documents remain **private**, **verifiable**, and **accessible only to those you trust** — when it truly matters.
 
-### **The 3-Layer System**
+---
 
-| Layer | Purpose | What's Stored |
-|-------|---------|---------------|
-| **🧠 Blockchain (Smart Contract)** | Proves who owns a file and who has access | File ID, uploader address, and access list (wallet addresses) |
-| **💾 Supabase Storage** | Stores the actual encrypted file | The encrypted version of the file itself |
-| **🗃️ Supabase Database (Table)** | Metadata for the file | File path, encrypted key, access list, etc. |
+## 🌍 The Problem
 
-### **🔑 Key Security Features**
+Imagine this:
+A man, *Baba Tunde*, gets into an accident in Lagos. He’s unconscious.
+Paramedics rush him to the hospital, but no one knows his blood type, allergies, or emergency contact. Minutes are ticking away.
 
-- **Symmetric File Encryption**: Each file gets a unique AES key for encryption
-- **Asymmetric Key Management**: File keys are encrypted with each user's wallet address
-- **Blockchain Access Control**: Smart contract verifies who can access files
-- **Zero-Knowledge Storage**: Storage providers can't decrypt files without wallet keys
-- **Trustless Sharing**: Add/remove access without central authority
+This story happens every day — across Nigeria, Africa, and the world.
 
-## 🚀 How It Works
+According to **WHO** and **World Bank**:
 
-### **📤 Upload Process (Alice uploads a file)**
+* Over **1.5 million preventable deaths yearly** are linked to lack of timely medical data.
+* About **30% of emergency cases** in developing nations fail because crucial records can’t be accessed quickly.
+* In Nigeria alone, thousands lose lives or assets yearly due to missing identity or medical details.
 
-1. **Generate File Key**: Create random symmetric key for this file
-2. **Encrypt File**: Encrypt file content with the File Key using AES
-3. **Upload to Storage**: Store encrypted file in Supabase Storage
-4. **Encrypt Key for Alice**: Encrypt File Key with Alice's wallet address
-5. **Save Metadata**: Store file info and encrypted key in Supabase Database
-6. **Record on Blockchain**: Call smart contract to record ownership and access
+**Blault** was built to change that — ensuring that *life-saving data is never locked away when it’s needed most.*
 
-### **🤝 Share Process (Alice shares with Bob)**
+---
 
-1. **Decrypt File Key**: Alice decrypts the File Key with her wallet
-2. **Re-encrypt for Bob**: Encrypt same File Key with Bob's wallet address
-3. **Update Database**: Add Bob's encrypted key to database
-4. **Update Blockchain**: Add Bob to access list on smart contract
+## 💡 The Solution — **BLAULT**
 
-### **📥 Download Process (Bob downloads file)**
+Blault blends **encryption**, **blockchain**, and **smart access control** to keep your data safe yet instantly accessible to trusted people.
 
-1. **Check Blockchain**: Verify Bob has access permission
-2. **Get Encrypted Key**: Retrieve Bob's version of encrypted File Key
-3. **Decrypt File Key**: Use Bob's wallet to decrypt the File Key
-4. **Download File**: Get encrypted file from Supabase Storage
-5. **Decrypt File**: Use File Key to decrypt and restore original file
+With Blault, you can:
 
-## 🛠️ Tech Stack
+✅ **Upload and encrypt files** directly from your wallet.
+🔐 **Grant access** to trusted contacts like doctors or family.
+🚨 **Assign emergency responders** who can view your files only in crisis.
+📜 **Track all file activities** transparently on-chain.
 
-- **Frontend**: React 18 + TypeScript + Vite
-- **Styling**: Tailwind CSS
-- **Web3**: Wagmi + RainbowKit
-- **Blockchain**: Ethereum (Base, Mainnet, Sepolia)
-- **Storage**: Supabase Storage + Database
-- **Encryption**: CryptoJS (AES-256)
+No central servers, no leaks — only full control and privacy.
 
-## 📦 Installation & Setup
+---
 
-### **1. Clone and Install**
-```bash
-git clone <repository-url>
-cd blaut
-npm install
+## ⚙️ How It Works
+
+1. **File Upload**
+
+   * Files are encrypted locally using your wallet’s unique signature.
+   * Encrypted content is stored in Supabase.
+   * File metadata and permissions are stored on the BlockDAG chain.
+
+2. **Access Management**
+
+   * You can add or remove wallet addresses for file access.
+   * Authorized users receive their own encrypted decryption keys.
+
+3. **Emergency Mode**
+
+   * You can mark files as *“emergency accessible.”*
+   * Assigned responders (e.g. hospital, next of kin) can access them in verified emergencies.
+
+4. **Transparency**
+
+   * Every access event is logged immutably on-chain — no disputes, no hidden edits.
+
+---
+
+## 🧱 System Overview
+
+| Component                                 | Description                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| **Smart Contract (FileStorageV3.sol)**    | Stores file ownership, access control, and emergency logic.      |
+| **Supabase**                              | Handles encrypted file storage & metadata.                       |
+| **Supabase Schema (supabase_schema.sql)** | Predefined structure for replicating the same backend instantly. |
+| **Encryption Layer**                      | Uses AES + wallet signature for encryption/decryption.           |
+| **Frontend (Vite + React)**               | User dashboard for file upload and management.                   |
+| **WalletConnect**                         | For authentication and signing transactions.                     |
+
+---
+
+## 📂 Project Structure
+
+```
+root/
+│
+├── src/
+│   ├── components/      # Reusable UI components
+│   ├── pages/           # App screens
+│   ├── utils/           # Encryption & wagmi config
+│
+├── FileStorageV3.sol     # Smart contract file
+├── supabase_schema.sql   # Database schema for easy setup
+├── .env.example
+├── vite.config.ts
+├── wagmi.ts              # Blockchain setup
+└── README.md
 ```
 
-### **2. Environment Configuration**
-```bash
-cp .env.example .env
-```
+---
 
-Fill in your environment variables:
-```env
+## 🔐 Environment Setup
+
+1️⃣ **Duplicate** `.env.example` and rename it `.env`.
+2️⃣ **Fill in** your Supabase and WalletConnect details.
+
+```bash
+# Supabase
 VITE_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 VITE_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+# WalletConnect
 VITE_WALLET_CONNECT_ID=your_wallet_connect_project_id
 ```
 
-### **3. Supabase Database Setup**
+> Example:
+>
+> ```
+> VITE_PUBLIC_SUPABASE_URL=https://abcd1234.supabase.co
+> VITE_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+> VITE_WALLET_CONNECT_ID=abcd1234567890abcd1234567890abcd
+> ```
 
-**Single Script Setup** - Run one file and you're done!
+---
+
+## ⚡ Supabase Setup
+
+To create your own database structure:
+
+1. Log in to your [Supabase Dashboard](https://supabase.io).
+2. Create a new project.
+3. Navigate to **SQL Editor**.
+4. Copy all content from `supabase_schema.sql` (found in the root folder).
+5. Paste and run it.
+
+✅ This will automatically generate all tables and relationships needed for Blault to work.
+
+---
+
+## ⚡ Smart Contract
+
+**File:** `FileStorageV3.sol`
+**Network:** BlockDAG Sepolia Testnet
+**Compiler:** Solidity ^0.8.0
+**Address:** `0x06cc01278b3e60fFAF4096ccd08e9Cc6D1D51722`
+
+### Features:
+
+* Upload & encrypt file metadata
+* Grant/revoke access
+* Manage emergency responders
+* Mark and auto-enable emergency access
+* View immutable access logs
+
+---
+
+## 💻 Local Setup
 
 ```bash
-# Copy and paste supabase-complete-schema.sql into Supabase SQL Editor
-# This single script sets up everything you need
-```
+# Clone repo
+git clone https://github.com/canhamzacode/blault
+cd blault
 
-**What gets created:**
-- **Tables**: `files`, `file_access`, `folders`, `folder_access`
-- **Functions**: File and folder query functions
-- **Storage**: `secure-files` bucket with proper policies
-- **Security**: Web3-compatible permissions
-- **Indexes**: Optimized for performance
+# Install dependencies
+npm install
 
-**Alternative**: Legacy two-file setup still available
-- `supabase-schema.sql` (core) + `supabase-folders-schema.sql` (extension)
-- Use only if you need to understand the separation
-
-### **4. Smart Contract V2**
-
-The enhanced V2 smart contract is deployed at:
-- **Address**: `0xB384f51DCDcE53964a7ed78098d8773751B98411`
-- **Networks**: Base, Mainnet, Sepolia
-- **ABI**: Available in `src/constant/abi.ts`
-
-**V2 Features:**
-- File lifecycle management (active, deleted, renamed)
-- Emergency access protocols for medical scenarios
-- Admin controls and emergency responder management
-- Complete audit trail with blockchain events
-- Enhanced security and compliance features
-
-### **5. Start Development**
-```bash
+# Run locally
 npm run dev
 ```
 
-## 🎯 Current Features
+Visit → [http://localhost:5173](http://localhost:5173)
 
-### **🔒 Core File Operations**
-- **Upload & Encryption**: Drag-and-drop file selection with client-side AES-256 encryption
-- **Download & Decryption**: Automatic decryption with wallet keys and original file restoration
-- **Delete**: Remove files you own with blockchain verification
-- **Rename**: Rename files and folders with permission checks
-- **Real-time Progress**: Upload/download progress indicators with error handling
+---
 
-### **📁 Folder Organization**
-- **Hierarchical Structure**: Create nested folders with unlimited depth
-- **Folder Navigation**: Browse through folder structure with breadcrumb paths
-- **Folder Sharing**: Share entire folders with granular permissions (read/write/admin)
-- **Folder Management**: Rename, delete, and organize folders
+## 🧩 Encryption Process
 
-### **🤝 Access Control & Sharing**
-- **File Sharing**: Share individual files with any wallet address
-- **Folder Sharing**: Share folders with permission levels
-- **Access Management**: View and revoke access permissions
-- **Shared with Me**: Dedicated page for files/folders shared with you
-- **Permission Verification**: Blockchain-based access control
+1. User signs a message → generates AES key.
+2. File is encrypted client-side with that key.
+3. Encrypted file uploaded to Supabase.
+4. File hash & access metadata stored on BlockDAG.
+5. Only authorized wallets can decrypt using their keys.
 
-### **🚨 Emergency Access Protocol**
-- **Medical Emergency Support**: Special access for emergency responders
-- **Emergency Responder Authorization**: Blockchain-verified emergency personnel
-- **Audit Trail**: Complete logging of emergency access events
-- **Compliance**: NIST/ISO compliant emergency access procedures
-- **Time-limited Access**: Emergency access with automatic expiration
+🛡️ No one, not even Blault’s team, can read your files.
 
-### **🎨 User Interface**
-- **Multiple Views**: Grid and list view modes for files and folders
-- **Dashboard**: Statistics and quick access to recent items
-- **Responsive Design**: Mobile-friendly interface
-- **Dark/Light Mode**: Theme support
-- **Real-time Updates**: Live file and folder updates
+---
 
-## 🔐 Security Model
+## 💬 FAQ
 
-### **Encryption Flow**
-```
-Original File → AES Encryption (File Key) → Encrypted File → Supabase Storage
-                      ↓
-File Key → Wallet Encryption (Per User) → Encrypted Keys → Supabase Database
-                      ↓
-Access List → Smart Contract → Blockchain (Immutable Record)
-```
+**Q1:** What if I lose access to my wallet?
+🟢 Your trusted emergency contacts can access your marked files.
 
-### **Key Security Properties**
-- **End-to-End Encryption**: Files encrypted before leaving your browser
-- **Zero-Knowledge Storage**: Supabase can't read your files
-- **Decentralized Access**: Blockchain verifies permissions
-- **Forward Secrecy**: Each file has unique encryption key
-- **Revocable Access**: Remove user access anytime
-- **Emergency Protocols**: Secure emergency access with full audit trails
+**Q2:** Are my files stored on-chain?
+🟢 No, only file hashes and permissions. The encrypted file itself lives securely in Supabase.
 
-## 🚨 Emergency Access System
+**Q3:** Why BlockDAG?
+🟢 BlockDAG offers faster confirmation times and low gas fees — ideal for real-time access control.
 
-### **What is Emergency Access?**
-The Emergency Access Protocol is designed for medical and legal scenarios where authorized personnel need immediate access to encrypted files during emergencies. This feature maintains security while enabling life-saving access to critical information.
+**Q4:** Can I revoke someone’s access?
+🟢 Yes, instantly on-chain. Their keys are invalidated immediately.
 
-### **How Emergency Access Works**
+---
 
-#### **1. Emergency Responder Authorization**
-- Emergency responders must be pre-authorized on the blockchain
-- Authorization is managed by platform administrators
-- Each responder has a verified wallet address and credentials
-- Authorization can be revoked if needed
+## 🎥 Walkthrough Demo
 
-#### **2. Emergency Access Request Process**
-1. **Emergency Situation**: EMT/Doctor encounters medical emergency
-2. **Access Request**: Responder uses Emergency Access interface (`/emergency` route)
-3. **Identity Verification**: System verifies responder's blockchain authorization
-4. **File Access**: If authorized, responder gains temporary access to patient files
-5. **Audit Logging**: All access is logged immutably on blockchain
+🔗 **Watch Demo:** [Loom — Blault Secure File & Emergency System](https://www.loom.com/share/28a5d5382f514312b74007b4fb2b3d51?sid=fa63ae5b-455f-43b4-9a9c-9710ec7fd0e1)
 
-#### **3. Security Safeguards**
-- **Time-Limited Access**: Emergency access expires automatically
-- **Audit Trail**: Every emergency access event is recorded on blockchain
-- **Role-Based Permissions**: Different emergency roles have different access levels
-- **Revocation**: Emergency access can be immediately revoked
-- **Compliance**: Meets NIST/ISO standards for emergency data access
+---
 
-### **Use Cases**
-- **Medical Emergencies**: EMTs accessing patient medical records
-- **Legal Proceedings**: Court-ordered access to evidence files
-- **Corporate Incidents**: IT security accessing encrypted company data
-- **Family Emergencies**: Authorized family members accessing important documents
+## 🧭 Pitch Deck
 
-### **Compliance Features**
-- **HIPAA Compliant**: Meets healthcare data protection requirements
-- **SOX Compliant**: Satisfies financial data audit requirements
-- **GDPR Compatible**: Respects data protection regulations
-- **Immutable Logs**: Blockchain-based audit trails for compliance reporting
+📑 **View the full Blault Pitch Deck:**
+👉 [https://www.figma.com/deck/kO73drXWEKgr9j6YE1K440/Blault-Presentation?node-id=49-133&t=LpFXpHVHn0ccYScE-0&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1](https://www.figma.com/deck/kO73drXWEKgr9j6YE1K440/Blault-Presentation?node-id=49-133&t=LpFXpHVHn0ccYScE-0&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1)
 
-## 🎮 Usage Guide
-
-### **Connect Wallet**
-1. Click "Connect Wallet" in the header
-2. Choose your preferred wallet (MetaMask, WalletConnect, etc.)
-3. Approve the connection
-
-### **Upload a File**
-1. Click "Select File" and choose your file (max 50MB)
-2. Click "🔒 Encrypt & Upload to Blockchain"
-3. Approve the blockchain transaction
-4. Wait for encryption and upload to complete
-
-### **Share a File**
-1. Find your uploaded file in the file list
-2. Click on the file to expand sharing options
-3. Enter the recipient's wallet address
-4. Click "🤝 Grant Access"
-
-### **Download a File**
-1. Select a file from the dropdown (owned or shared)
-2. Click "🔓 Decrypt & Download"
-3. File will be decrypted and downloaded automatically
-
-## 🔧 Development
-
-### **Project Structure**
-```
-src/
-├── components/          # React components
-│   ├── DashboardUI.tsx  # Main dashboard interface
-│   ├── VaultUI.tsx      # File vault interface
-│   ├── SharedWithMe.tsx # Shared files interface
-│   ├── FileUploader.tsx # File upload component
-│   ├── EmergencyAccess.tsx # Emergency access interface
-│   ├── FrequentFolders.tsx # Recent folders component
-│   └── modals/          # Modal components
-│       ├── RenameModal.tsx
-│       └── ShareModal.tsx
-├── lib/
-│   ├── crypto.ts        # Encryption/decryption functions
-│   ├── hooks/           # Custom React hooks
-│   │   ├── useFileManager.ts    # File operations hook
-│   │   ├── useFileUpload.ts     # Upload functionality
-│   │   ├── useFolderManager.ts  # Folder operations
-│   │   ├── useContractV2.ts     # V2 contract integration
-│   │   └── index.ts             # Hook exports
-│   └── supabase.ts      # Supabase client
-├── utils/
-│   ├── file.ts          # File operations and database queries
-│   └── folder.ts        # Folder operations
-├── constant/
-│   ├── abi.ts           # Smart contract ABI
-│   └── index.ts         # Constants
-└── wagmi.ts             # Web3 configuration
-```
-
-### **Architecture Improvements**
-- **Simplified Hook System**: Removed complex wrapper abstractions
-- **Direct Hook Usage**: Components use hooks directly for better performance
-- **Modular Design**: Separated concerns into focused components
-- **Clean Dependencies**: Eliminated circular imports and redundant code
-
-### **Key Functions**
-- `encryptFileWithKey()` - Encrypt files with AES
-- `decryptFileWithKey()` - Decrypt files with AES
-- `encryptKeyForWallet()` - Encrypt file keys for users
-- `uploadEncryptedFileToStorage()` - Upload to Supabase
-- `getAccessibleFiles()` - Get user's files from database
-
-### **Build for Production**
-```bash
-npm run build
-npm run preview
-```
-
-## 🚨 Security Considerations
-
-### **✅ What's Secure**
-- Files are encrypted client-side before upload
-- Each file has a unique encryption key
-- Storage providers cannot decrypt files
-- Blockchain verifies access permissions
-- Users control their own private keys
-
-### **⚠️ Important Notes**
-- **Wallet Security**: Your wallet private key is the master key
-- **Key Loss**: Lost wallet = lost access to files (by design)
-- **Network Fees**: Blockchain transactions require gas fees
-- **File Size**: 50MB limit per file
-- **Browser Storage**: No sensitive data stored in browser
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## 📄 License
-
-This project is built on [Vite](https://vitejs.dev) and bootstrapped with [`create-wagmi`](https://github.com/wevm/wagmi/tree/main/packages/create-wagmi).
-
-## ⚠️ Disclaimer
-
-This is a demonstration project showcasing decentralized file encryption and sharing. While it implements strong security practices, always conduct your own security audit before using with sensitive data in production.
+---
