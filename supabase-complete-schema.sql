@@ -315,7 +315,10 @@ CREATE OR REPLACE FUNCTION get_emergency_files_for_responder(responder_addr TEXT
 RETURNS TABLE (
     id UUID,
     file_name TEXT,
+    file_path TEXT,
     file_size BIGINT,
+    file_type TEXT,
+    file_hash TEXT,
     created_at TIMESTAMP WITH TIME ZONE,
     uploader_address TEXT,
     contract_file_id BIGINT,
@@ -327,7 +330,10 @@ BEGIN
     SELECT 
         f.id,
         f.file_name,
+        f.file_path,
         f.file_size,
+        f.file_type,
+        f.file_hash,
         f.created_at,
         f.uploader_address,
         f.contract_file_id,

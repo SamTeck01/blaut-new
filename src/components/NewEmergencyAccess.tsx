@@ -18,11 +18,13 @@ import {
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useEmergencyAccess, useGetMyEmergencyResponders } from '../lib/hooks/useEmergencyAccess';
-import { getEmergencyFilesForResponder } from '../utils/emergencyAccess';
+import { getEmergencyFilesForResponder, grantEmergencyAccessToResponder } from '../utils/emergencyAccess';
 import { EmergencyFileManager } from './EmergencyFileManager';
+import { supabase } from '../lib/supabase';
 import { Header } from '../components/Header';
 import EmergencyAccessIllustration from '../assets/img/EmergencyAccessIllustration.svg';
 import { AddTrustedContactModal } from './modals/AddTrustedContactModal';
+import { useFileManager } from '@/lib/hooks';
 
 interface EmergencyResponder {
   address: string;
@@ -33,7 +35,10 @@ interface EmergencyResponder {
 interface EmergencyAccessibleFile {
   id: string;
   file_name: string;
+  file_path: string;
   file_size: number;
+  file_type: string;
+  file_hash: string;
   created_at: string;
   uploader_address: string;
   contract_file_id: number;
@@ -54,6 +59,8 @@ export const NewEmergencyAccess: React.FC = () => {
   const [loadingShared, setLoadingShared] = useState(false);
   const [downloadingFiles, setDownloadingFiles] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  const [grantingAccess, setGrantingAccess] = useState<Set<string>>(new Set());
+  const { downloadFile } = useFileManager();
 
   const { addEmergencyResponder, removeEmergencyResponder, isPending } = useEmergencyAccess();
   const { data: contractResponders, isLoading: loadingResponders, refetch } = useGetMyEmergencyResponders(address);
@@ -88,6 +95,31 @@ export const NewEmergencyAccess: React.FC = () => {
     setLoadingShared(true);
     try {
       const files = await getEmergencyFilesForResponder(address);
+      console.log("files.....", files)
+      
+      // Check if responder has file_access entries for these files
+      if (files.length > 0) {
+        console.log("🔍 Checking file access for responder...");
+        for (const file of files.slice(0, 3)) { // Check first 3 files
+          try {
+            const { data, error } = await supabase
+              .from('file_access')
+              .select('encrypted_key')
+              .eq('file_id', file.id)
+              .eq('wallet_address', address.toLowerCase())
+              .single();
+            
+            if (error || !data) {
+              console.warn(`⚠️ No file_access entry for file ${file.file_name} - responder may not be able to download`);
+            } else {
+              console.log(`✅ File access found for ${file.file_name}`);
+            }
+          } catch (checkError) {
+            console.warn(`❌ Error checking access for ${file.file_name}:`, checkError);
+          }
+        }
+      }
+      
       setSharedFiles(files);
     } catch (error) {
       console.error('Failed to load shared files:', error);
@@ -103,8 +135,26 @@ export const NewEmergencyAccess: React.FC = () => {
       throw new Error('This responder has already been added');
     }
 
+    // Step 1: Add responder to blockchain
     await addEmergencyResponder(responderAddress);
-    setMessage({ type: 'success', text: 'Emergency responder added successfully!' });
+    
+    // Step 2: Create file_access entries for all emergency accessible files
+    if (address) {
+      try {
+        await grantEmergencyAccessToResponder(address, responderAddress);
+        console.log('✅ Emergency file access granted to responder');
+      } catch (error) {
+        console.error('❌ Failed to grant emergency file access:', error);
+        // Don't fail the whole operation, but show a warning
+        setMessage({ 
+          type: 'error', 
+          text: 'Responder added to blockchain but file access setup failed. They may not be able to download files yet.' 
+        });
+        return;
+      }
+    }
+    
+    setMessage({ type: 'success', text: 'Emergency responder added and file access granted!' });
     setTimeout(() => refetch(), 3000);
   };
 
@@ -121,7 +171,28 @@ export const NewEmergencyAccess: React.FC = () => {
     }
   };
 
+  const handleGrantAccess = async (responderAddress: string) => {
+    if (!address) return;
+
+    setGrantingAccess(prev => new Set(prev).add(responderAddress));
+
+    try {
+      await grantEmergencyAccessToResponder(address, responderAddress);
+      setMessage({ type: 'success', text: 'Emergency file access granted successfully!' });
+    } catch (error) {
+      console.error('Failed to grant emergency access:', error);
+      setMessage({ type: 'error', text: 'Failed to grant emergency file access' });
+    } finally {
+      setGrantingAccess(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(responderAddress);
+        return newSet;
+      });
+    }
+  };
+
   const handleDownloadFile = async (file: EmergencyAccessibleFile) => {
+    console.log("files from download.....", file)
     if (!address) {
       setMessage({ type: 'error', text: 'Wallet not connected' });
       return;
@@ -130,12 +201,22 @@ export const NewEmergencyAccess: React.FC = () => {
     setDownloadingFiles((prev) => new Set(prev).add(file.id));
 
     try {
-      // TODO: Implement download logic
-      console.log('Downloading file:', file.file_name);
+      // Convert EmergencyAccessibleFile to FileWithAccess format for regular download
+      const fileWithAccess = {
+        ...file,
+        shared_with: [],
+        access_type: 'shared' as const,
+        encrypted_key: undefined, // Will be fetched from file_access table
+        folder_id: null,
+        updated_at: file.created_at
+      };
+
+      await downloadFile(fileWithAccess);
+      console.log('Downloaded emergency file:', file.file_name);
       setMessage({ type: 'success', text: `Downloaded ${file.file_name}` });
     } catch (error) {
-      console.error('Failed to download file:', error);
-      setMessage({ type: 'error', text: `Failed to download ${file.file_name}` });
+      console.error('Failed to download emergency file:', error);
+      setMessage({ type: 'error', text: `Failed to download ${file.file_name}. Make sure you have been granted access.` });
     } finally {
       setDownloadingFiles((prev) => {
         const newSet = new Set(prev);
@@ -373,14 +454,28 @@ export const NewEmergencyAccess: React.FC = () => {
                               </p>
                             </div>
                           </div>
-                          <button
-                            onClick={() => handleRemoveResponder(responder.address)}
-                            disabled={isPending}
-                            className="p-2 text-destructive hover:bg-destructive/10 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-                            title="Remove contact"
-                          >
-                            <Icon icon={Delete02Icon} className="w-4 h-4" />
-                          </button>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => handleGrantAccess(responder.address)}
+                              disabled={grantingAccess.has(responder.address)}
+                              className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                              title="Grant emergency file access"
+                            >
+                              {grantingAccess.has(responder.address) ? (
+                                <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Icon icon={CheckmarkCircle02Icon} className="w-4 h-4" />
+                              )}
+                            </button>
+                            <button
+                              onClick={() => handleRemoveResponder(responder.address)}
+                              disabled={isPending}
+                              className="p-2 text-destructive hover:bg-destructive/10 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                              title="Remove contact"
+                            >
+                              <Icon icon={Delete02Icon} className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
