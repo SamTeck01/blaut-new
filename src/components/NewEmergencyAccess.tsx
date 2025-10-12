@@ -240,9 +240,9 @@ export const NewEmergencyAccess: React.FC = () => {
 
               <button
                 onClick={() => setActiveTab('contacts')}
-                className={`flex items-center gap-2 px-2 py-1 text-sm font-medium transition-colors ring-1 ring-border rounded-xs ${
+                className={`flex items-center gap-2 px-3 rounded-md py-3 text-sm font-medium transition-colors ring-1 ring-border cursor-pointer ${
                   activeTab === 'contacts'
-                    ? 'text-primary ring-1 ring-primary bg-primary/10 '
+                    ? 'text-primary  bg-primary/10'
                     : 'text-muted-foreground hover:text-primary/80'
                 }`}
               >
@@ -251,9 +251,9 @@ export const NewEmergencyAccess: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('files')}
-                className={`flex items-center gap-2 px-2 py-1 text-sm font-medium transition-colors ring-1 ring-border rounded-xs${
+                className={`flex items-center gap-2 px-3 rounded-md py-3 text-sm font-medium transition-colors ring-1 ring-border  cursor-pointer ${
                   activeTab === 'files'
-                    ? '!text-primary ring-1 ring-primary bg-primary/10'
+                    ? '!text-primary  bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -262,9 +262,9 @@ export const NewEmergencyAccess: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveTab('shared')}
-                className={`flex items-center gap-2 px-2 py-1 text-sm font-medium transition-colors ring-1 ring-border rounded-xs${
+                className={`flex items-center gap-2 px-3 rounded-md py-3 text-sm font-medium transition-colors ring-1 ring-border  cursor-pointer ${
                   activeTab === 'shared'
-                    ? 'text-primary ring-1 ring-primary bg-primary/10'
+                    ? 'text-primary bg-primary/10'
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >

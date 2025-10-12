@@ -441,7 +441,7 @@ export const DashboardUI: React.FC = () => {
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
                       {folder.name}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground truncate">
                       Created {new Date(folder.created_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -531,11 +531,11 @@ export const DashboardUI: React.FC = () => {
                   <div className="bg-blue-500/10 rounded-lg h-32 mb-3 flex items-center justify-center">
                     <Icon icon={Folder01Icon} className="w-12 h-12 text-blue-500" />
                   </div>
-                  <div className="mb-3">
+                  <div className="mb-3 overflow-hidden">
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
                       {folder.name}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground truncate">
                       Folder • {folder.access_type === 'shared' ? 'Shared' : 'Owned'}
                     </p>
                   </div>
@@ -562,11 +562,11 @@ export const DashboardUI: React.FC = () => {
                   <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
                     <Icon icon={File01Icon} className="w-12 h-12 text-[#0EA5E9]" />
                   </div>
-                  <div className="mb-3">
+                  <div className="mb-3 overflow-hidden">
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={file.file_name}>
                       {file.file_name}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground truncate">
                       {file.file_type} • {formatFileSize(file.file_size)}
                     </p>
                   </div>
@@ -618,7 +618,7 @@ export const DashboardUI: React.FC = () => {
                         <Icon icon={Folder01Icon} className="w-6 h-6 text-blue-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-foreground text-sm truncate">
+                        <h4 className="font-medium text-foreground text-sm truncate" title={folder.name}>
                           {folder.name}
                         </h4>
                         <div className="text-xs text-muted-foreground mt-0.5">
@@ -674,7 +674,7 @@ export const DashboardUI: React.FC = () => {
                         <Icon icon={File01Icon} className="w-6 h-6 text-[#0EA5E9]" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-foreground text-sm truncate">
+                        <h4 className="font-medium text-foreground text-sm truncate" title={file.file_name}>
                           {file.file_name}
                         </h4>
                         <div className="text-xs text-muted-foreground mt-0.5">

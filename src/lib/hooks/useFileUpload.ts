@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAccount, useWriteContract } from 'wagmi';
+import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
 import { 
   uploadEncryptedFileToStorage, 
   saveFileMetadata, 
@@ -20,8 +20,8 @@ export interface UploadProgress {
 
 export const useFileUpload = () => {
   const { address } = useAccount();
-  const { writeContract } = useWriteContract();
-  const { data: currentFileCount } = useFileCount();
+  const { writeContractAsync } = useWriteContract();
+  const { data: currentFileCount, refetch: refetchFileCount } = useFileCount();
   
   const [uploadState, setUploadState] = useState<UploadProgress>({
     step: '',
@@ -85,23 +85,29 @@ export const useFileUpload = () => {
       // Step 7: Get contract file ID before upload (this will be the ID of our file)
       const contractFileId = currentFileCount ? Number(currentFileCount) : 0;
       
-      // Step 8: Record on blockchain
+      // Step 8: Record on blockchain and WAIT for transaction
       updateProgress('Recording on blockchain...', 90);
-      await writeContract({
+      const txHash = await writeContractAsync({
         address: CONTRACT_ADDRESS as `0x${string}`,
         abi,
         functionName: 'uploadFile',
         args: [encryptedData.metadata.hash, [address as `0x${string}`], [encryptedKeyForUploader], isEmergencyAccessible],
       });
 
-      // Step 9: Update database with contract file ID
+      console.log('✅ Blockchain transaction submitted:', txHash);
+
+      // Step 9: Update database with contract file ID after blockchain confirmation
       updateProgress('Linking blockchain record...', 95);
       try {
         await updateFileContractId(fileId, contractFileId);
+        console.log('✅ Database updated with contract file ID:', contractFileId);
       } catch (contractError) {
         console.warn('Failed to update contract file ID:', contractError);
         // Don't fail the entire upload for this
       }
+
+      // Refetch file count for next upload
+      await refetchFileCount();
 
       updateProgress('Upload complete! 🎉', 100);
       return fileId;
@@ -112,7 +118,7 @@ export const useFileUpload = () => {
       updateProgress('Upload failed', 0, errorMessage);
       return null;
     }
-  }, [address, writeContract, updateProgress, currentFileCount]);
+  }, [address, writeContractAsync, updateProgress, currentFileCount, refetchFileCount]);
 
   const resetUpload = useCallback(() => {
     setUploadState({

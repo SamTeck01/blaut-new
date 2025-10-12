@@ -59,7 +59,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { icon: FolderSecurityIcon, label: 'My Vault', section: 'vault' },
     { icon: Share08Icon, label: 'Shared with Me', section: 'shared' },
     { icon: Alert01Icon, label: 'Emergency Access', section: 'emergency' },
-    { icon: Delete02Icon, label: 'Trash', section: 'trash'},
   ];
 
   const bottomNavItems = [

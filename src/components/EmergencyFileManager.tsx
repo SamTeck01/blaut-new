@@ -39,6 +39,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
 
   const { markFileAsEmergency, unmarkFileAsEmergency } = useEmergencyAccess();
 
+  console.log("files", files)
   // Load user's files with emergency status
   useEffect(() => {
     const loadFiles = async () => {
