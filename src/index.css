@@ -1,0 +1,165 @@
+
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #4f4f4f;
+  --card: #f7f7f7;
+  --card-foreground: #1e1e1e;
+  --popover: #f7f7f7;
+  --popover-foreground: #1e1e1e;
+  --primary: #0094ff;
+  --primary-text: #1e1e1e;
+  --primary-foreground: #ffffff;
+  --secondary: #e5e7eb;
+  --secondary-foreground: #1f2937;
+  --muted: #f5f5f5;
+  --muted-foreground: #4f4f4f;
+  --accent: #0094ff1a;
+  --accent-foreground: #1e1e1e;
+  --destructive: #dc3545;
+  --destructive-foreground: #ffffff;
+  --border: #0000001a;
+  --input: #e5e7eb;
+  --ring: #0094ff;
+  --radius: 0.75rem;
+
+  --chart-1: #f59e0b;
+  --chart-2: #10b981;
+  --chart-3: #3b82f6;
+  --chart-4: #8b5cf6;
+  --chart-5: #ec4899;
+
+  --sidebar: #f7f7f7;
+  --sidebar-foreground: #1f2937;
+  --sidebar-primary: #0B69C7;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e0f2fe;
+  --sidebar-accent-foreground: #0B69C7;
+  --sidebar-border: #e5e7eb;
+  --sidebar-ring: #0B69C7;
+}
+
+.dark {
+  --background: #0f0f0f;
+  --foreground: #ffffffb2;
+  --card: #181818;
+  --card-foreground: #ffffff;
+  --popover: #181818;
+  --popover-foreground: #ffffff;
+  --primary: #0094ff;
+  --primary-text: #ffffff;
+  --primary-foreground: #ffffff;
+  --secondary: #334155;
+  --secondary-foreground: #f9fafb;
+  --muted: #262626;
+  --muted-foreground: #ffffffb2;
+  --accent: #0094ff1a;
+  --accent-foreground: #ffffff;
+  --destructive: #f0596a;
+  --destructive-foreground: #f9fafb;
+  --border: #ffffff1a;
+  --input: #334155;
+  --ring: #0094ff;
+
+  --chart-1: #fbbf24;
+  --chart-2: #34d399;
+  --chart-3: #60a5fa;
+  --chart-4: #a78bfa;
+  --chart-5: #f472b6;
+
+  --sidebar: #181818;
+  --sidebar-foreground: #f9fafb;
+  --sidebar-primary: #0094FF;
+  --sidebar-primary-foreground: #1e293b;
+  --sidebar-accent: #0094FF;
+  --sidebar-accent-foreground: #93c5fd;
+  --sidebar-border: rgba(0, 148, 255, 0.1);
+  --sidebar-ring: #0094FF;
+}
+
+
+body {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@theme {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  .flexCenter {
+    @apply flex items-center justify-center;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+}
+
+.brand-gradient {
+  background:
+    radial-gradient(55% 75% at 58% 0%, #cde5f7 0%, transparent 100%),
+    radial-gradient(45% 60% at 78% 80%, #cdcdd2 0%, transparent 100%),
+    linear-gradient(90deg, #dcdcdb, #d3d9df 40%, #dadada);
+}
+
+.dark .brand-gradient {
+  background:
+    radial-gradient(55% 75% at 58% 0%, #0b2f4b 0%, transparent 100%),
+    radial-gradient(45% 60% at 78% 80%, #101014 0%, transparent 100%),
+    #17191b;
+}

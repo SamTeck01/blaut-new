@@ -1,0 +1,3 @@
+export const CONTRACT_ADDRESS = '0x06cc01278b3e60fFAF4096ccd08e9Cc6D1D51722' as const;
+
+export default CONTRACT_ADDRESS;
