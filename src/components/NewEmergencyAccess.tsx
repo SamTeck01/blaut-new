@@ -299,20 +299,20 @@ export const NewEmergencyAccess: React.FC = () => {
 
   return (
     <>
-      <Header title="Emergency Access" showSearch={true} />
+      <Header title="Emergency Access" />
  
-      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
+      <main className="px-4 py-6 sm:px-6 lg:px-10">
         
         {/* Hero Section */}
-        <div className="bg-card rounded-xl">
+        <div className="bg-card rounded-xl border border-border">
           <div className="max-w-7xl mx-auto relative">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <div className='ps-[40px] py-[40px]'>
+              <div className='p-6 sm:p-10'>
                 <h1 className="text-[24px] font-medium text-primary-text mb-4">
-                  Be prepared for life's what-ifs.
+                  Choose who can reach your files in an emergency
                 </h1>
                 <p className="text-foreground text-[14px] mb-6 max-w-[400px]">
-                  Blault ensures your vital files are always reachable. Add trusted responders who can securely access them when it matters most — no password needed.
+                  Add people you trust, then mark the files they should have.
                 </p>
                 <button 
                   onClick={() => navigate('/emergency/learn')}
@@ -322,7 +322,7 @@ export const NewEmergencyAccess: React.FC = () => {
                   <span>→</span>
                 </button>
               </div>
-              <div className=" absolute bottom-0 z-20 right-0 md:flex hidden">
+              <div className=" absolute bottom-0 right-0 hidden xl:flex">
                 {/* Illustration placeholder */}
                 <img src={EmergencyAccessIllustration} alt="Emergency Access Illustration" className='h-48'/>
               </div>
@@ -331,10 +331,10 @@ export const NewEmergencyAccess: React.FC = () => {
         </div>
 
         {/* Main Content */}
-        <div className="max-w-7xl mx-auto px-6 py-8">
+        <div className="py-8">
           {/* Tabs and Action Bar */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div className="flex flex-wrap gap-2">
 
               <button
                 onClick={() => setActiveTab('contacts')}
@@ -344,7 +344,7 @@ export const NewEmergencyAccess: React.FC = () => {
                     : 'text-muted-foreground hover:text-primary/80'
                 }`}
               >
-                <Icon icon={UserMultiple02Icon} className="w-3 h-3" />
+                <Icon icon={UserMultiple02Icon} className="w-4 h-4" />
                 Trusted Contacts
               </button>
               <button
@@ -373,10 +373,10 @@ export const NewEmergencyAccess: React.FC = () => {
             {activeTab === 'contacts' && (
               <button
                 onClick={() => setShowAddContactModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors cursor-pointer"
+                className="flex items-center gap-2 px-4 min-h-11 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors cursor-pointer"
               >
                 <Icon icon={Add01Icon} className="w-4 h-4" />
-                Trusted Contact
+                Add contact
               </button>
             )}
           </div>
@@ -385,7 +385,7 @@ export const NewEmergencyAccess: React.FC = () => {
           <div className="bg-card rounded-lg border border-border mb-6">
 
             {/* Tab Content */}
-            <div className="p-6">
+            <div className="p-4 sm:p-6">
               {/* Trusted Contacts Tab */}
               {activeTab === 'contacts' && (
                 <div className="space-y-4">
@@ -415,19 +415,16 @@ export const NewEmergencyAccess: React.FC = () => {
                       {responders.length === 0 ? (
                         <>
                           {/* Empty State Illustration */}
-                          <div className="w-48 h-48 mx-auto mb-6 bg-primary/10 rounded-2xl flex items-center justify-center">
+                          <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-xl flex items-center justify-center">
                             <div className="relative">
-                              <Icon icon={UserMultiple02Icon} className="w-24 h-24 text-primary" />
-                              <div className="absolute -top-2 -right-2 w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                                <Icon icon={CheckmarkCircle02Icon} className="w-6 h-6 text-white" />
-                              </div>
+                              <Icon icon={UserMultiple02Icon} className="w-8 h-8 text-primary" />
                             </div>
                           </div>
                           <p className="text-foreground font-medium mb-2">
-                            Add someone you trust to
+                            No trusted contacts yet
                           </p>
                           <p className="text-muted-foreground">
-                            manage emergency access.
+                            Add someone who should reach your marked files.
                           </p>
                         </>
                       ) : (
@@ -444,7 +441,7 @@ export const NewEmergencyAccess: React.FC = () => {
                   ) : (
                     <div className="space-y-3">
                       {filteredResponders.map((responder) => (
-                        <div key={responder.address} className="flex items-end justify-between p-6 border rounded-lg hover:bg-muted/30 transition-colors w-fit shadow-sm">
+                        <div key={responder.address} className="flex items-end justify-between p-6 border rounded-lg hover:bg-muted/30 transition-colors">
                           <div className="flex flex-col gap-3 flex-1">
                             <div className='flexCenter flex-row gap-2'>
                               <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
@@ -543,7 +540,7 @@ export const NewEmergencyAccess: React.FC = () => {
                             {files.map((file) => (
                               <div
                                 key={file.id}
-                                className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                                className="flex flex-wrap items-center justify-between gap-3 p-3 bg-muted/30 rounded-lg"
                               >
                                 <div className="flex items-center gap-3 flex-1">
                                   <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
@@ -564,7 +561,7 @@ export const NewEmergencyAccess: React.FC = () => {
                                 <button
                                   onClick={() => handleDownloadFile(file)}
                                   disabled={downloadingFiles.has(file.id)}
-                                  className="flex items-center gap-2 px-3 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                                  className="flex items-center gap-2 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                 >
                                   {downloadingFiles.has(file.id) ? (
                                     <Icon icon={Loading03Icon} className="w-4 h-4 animate-spin" />

@@ -32,6 +32,7 @@ export const SharedWithMe: React.FC = () => {
   const { address } = useAccount();
   const { files, isLoading, error, refreshFiles, downloadFile, deleteFile, renameFile, downloadState } = useFileManager();
   const folderManager = useFolderManager();
+  const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showShareModal, setShowShareModal] = useState(false);
   const [showFileActionsModal, setShowFileActionsModal] = useState(false);
@@ -48,8 +49,9 @@ export const SharedWithMe: React.FC = () => {
   // Loading state handled by individual components
 
   // Filter only shared files and folders
-  const sharedFiles = allFiles.filter((file: any) => file.access_type === 'shared');
-  const sharedFolders = allFolders.filter((folder: any) => folder.access_type === 'shared');
+  const matchesSearch = (name?: string) => (name ?? '').toLowerCase().includes(search.trim().toLowerCase());
+  const sharedFiles = allFiles.filter((file: any) => file.access_type === 'shared' && matchesSearch(file.file_name));
+  const sharedFolders = allFolders.filter((folder: any) => folder.access_type === 'shared' && matchesSearch(folder.name));
   // Stats
   const totalSharedFiles = sharedFiles.length;
   const totalSharedFolders = sharedFolders.length;
@@ -122,8 +124,7 @@ export const SharedWithMe: React.FC = () => {
     if (!shareItem) return;
     
     if (shareItem.type === 'file') {
-      // Handle file sharing logic here
-      console.log('Sharing file:', shareItem.id, 'with:', targetAddress);
+      throw new Error('Only the owner of this file can share it.');
     } else {
       // Handle folder sharing logic here
       await folderManager.shareFolder(shareItem.id, targetAddress, permission || 'read');
@@ -134,7 +135,7 @@ export const SharedWithMe: React.FC = () => {
   if (!address) {
     return (
       <>
-        <Header title="Shared with Me" showSearch={false} />
+        <Header title="Shared with Me" />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md text-center">
             <div className="bg-card rounded-lg shadow-lg p-8 border border-border">
@@ -153,33 +154,33 @@ export const SharedWithMe: React.FC = () => {
 
   return (
     <>
-      <Header title="Shared with Me" showSearch={true} />
+      <Header title="Shared with Me" search={search} onSearchChange={setSearch} />
 
-      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
+      <main className="px-4 py-6 sm:px-6 lg:px-10">
         {/* Stats Cards */}
-        <div className="flex items-center gap-4 mb-8 flex-wrap">
-          <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{totalSharedFiles}</p>
+              <p className="text-2xl font-semibold text-primary-text">{totalSharedFiles}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared Files</p>
             </div>
-            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{totalSharedFolders}</p>
+              <p className="text-2xl font-semibold text-primary-text">{totalSharedFolders}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared Folders</p>
             </div>
-            <Icon icon={Folder01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Folder01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[200px] px-4 py-[16px] justify-between rounded-2xl border-3 border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{totalSharedFiles + totalSharedFolders}</p>
+              <p className="text-2xl font-semibold text-primary-text">{totalSharedFiles + totalSharedFolders}</p>
               <p className="text-xs text-muted-foreground mt-1">Total Shared</p>
             </div>
-            <Icon icon={UserMultiple02Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={UserMultiple02Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
         </div>
 
@@ -236,7 +237,7 @@ export const SharedWithMe: React.FC = () => {
                         e.stopPropagation();
                         openShareModal('folder', folder.id, folder.name);
                       }}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity"
                     >
                       <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
                     </button>
@@ -290,7 +291,7 @@ export const SharedWithMe: React.FC = () => {
           ) : sharedFolders.length === 0 && sharedFiles.length === 0 ? (
             <div className="text-center py-16 bg-card rounded-xl border border-border">
               <Icon icon={Share08Icon} className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground mb-2">No shared content yet.</p>
+              <p className="text-muted-foreground mb-2">{search ? 'Nothing matches your search.' : 'No shared content yet.'}</p>
               <p className="text-sm text-muted-foreground">
                 Files and folders shared with you will appear here.
               </p>
@@ -304,7 +305,7 @@ export const SharedWithMe: React.FC = () => {
                 >
                   {/* File Preview */}
                   <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <Icon icon={File01Icon} className="w-12 h-12 text-[#0EA5E9]" />
+                    <Icon icon={File01Icon} className="w-12 h-12 text-primary" />
                   </div>
 
                   {/* File Info */}
@@ -312,7 +313,7 @@ export const SharedWithMe: React.FC = () => {
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={file.file_name}>
                       {file.file_name}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground truncate">
                       {file.file_type} • {formatFileSize(file.file_size)}
                     </p>
                     <span className="inline-block bg-primary/10 text-primary text-xs px-2 py-0.5 rounded mt-1">
@@ -321,14 +322,14 @@ export const SharedWithMe: React.FC = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDownload(file);
                       }}
                       disabled={downloadState.isDownloading}
-                      className="flex-1 bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
                     >
                       <Icon icon={Download01Icon} className="w-3 h-3" />
                       Download
@@ -350,10 +351,10 @@ export const SharedWithMe: React.FC = () => {
                   key={file.id}
                   className="border border-border rounded-xl p-4 hover:bg-accent/30 transition-colors bg-card"
                 >
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3 flex-1">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-48">
                       <div className="bg-accent/30 rounded-lg p-2">
-                        <Icon icon={File01Icon} className="w-6 h-6 text-[#0EA5E9]" />
+                        <Icon icon={File01Icon} className="w-6 h-6 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate">
@@ -374,11 +375,11 @@ export const SharedWithMe: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleDownload(file)}
                         disabled={downloadState.isDownloading}
-                        className="bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-4 py-2 rounded-lg text-xs disabled:opacity-50 flex items-center gap-2"
+                        className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-xs disabled:opacity-50 flex items-center gap-2"
                       >
                         {downloadState.isDownloading ? (
                           <>

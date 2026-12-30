@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useAccount, useSignMessage } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { useFileUpload, useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
@@ -14,13 +14,11 @@ import {
   Loading03Icon,
   AlertCircleIcon,
   MoreVerticalIcon,
-  Add01Icon,
-  ArrowDown01Icon
+  Add01Icon
 } from '@hugeicons/core-free-icons';
 import { Header } from './Header';
 import { CreateModal, ShareModal, FileActionsDropdown, RenameModal } from './modals';
-import { grantFileAccess } from '../utils/file';
-import { encryptKeyForWallet } from '../lib/crypto';
+import { useFileSharingHandler } from './useFileSharingHandler';
 
 const formatFileSize = (bytes: number): string => {
   if (bytes === 0) return '0 Bytes';
@@ -32,7 +30,7 @@ const formatFileSize = (bytes: number): string => {
 
 export const VaultUI: React.FC = () => {
   const { address } = useAccount();
-  const { signMessageAsync } = useSignMessage();
+  const { handleShareFile } = useFileSharingHandler();
   const { uploadFile, uploadState, resetUpload } = useFileUpload();
   const { files, isLoading, refreshFiles, downloadFile, deleteFile, renameFile } = useFileManager();
   const folderManager = useFolderManager();
@@ -47,8 +45,9 @@ export const VaultUI: React.FC = () => {
   const [dropdownPosition, setDropdownPosition] = useState<{top: number, left: number}>({top: 0, left: 0});
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [renameItem, setRenameItem] = useState<{type: 'file' | 'folder', id: string, name: string} | null>(null);
-  const [sortBy] = useState<'name' | 'date' | 'size'>('name');
-  const [filterType] = useState<'all' | 'documents' | 'photos' | 'videos' | 'other'>('all');
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'name' | 'date' | 'size'>('name');
+  const [filterType, setFilterType] = useState<'all' | 'documents' | 'photos' | 'videos' | 'other'>('all');
   // Refs for button positioning
   const uploadButtonRef = useRef<HTMLButtonElement>(null);
   const createButtonRef = useRef<HTMLButtonElement>(null);
@@ -76,6 +75,7 @@ export const VaultUI: React.FC = () => {
 
   // Filter files based on type
   const filteredFiles = allFiles.filter((f: any) => {
+    if (!(f.file_name ?? '').toLowerCase().includes(search.trim().toLowerCase())) return false;
     if (filterType === 'all') return true;
     const ext = f.file_name?.split('.').pop()?.toLowerCase();
     
@@ -181,17 +181,11 @@ export const VaultUI: React.FC = () => {
     if (!shareItem) return;
     
     if (shareItem.type === 'file') {
-      // Get the file's encryption key
       const file = files.find((f: any) => f.id === shareItem.id);
-      if (!file || !file.encrypted_key) {
-        throw new Error('File encryption key not found');
-      }
-      
-      // Re-encrypt the key for the target user
-      const encryptedKeyForTarget = await encryptKeyForWallet(file.encrypted_key, targetAddress, signMessageAsync);
-      
-      // Grant access
-      await grantFileAccess(shareItem.id, targetAddress, encryptedKeyForTarget, address!);
+      if (!file) throw new Error('File not found');
+
+      const shared = await handleShareFile(file, targetAddress);
+      if (!shared) throw new Error('The file was not shared. Check the address and approve the wallet request, then try again.');
     } else {
       await folderManager.shareFolder(shareItem.id, targetAddress, permission);
     }
@@ -227,13 +221,13 @@ export const VaultUI: React.FC = () => {
   const getFileIcon = (fileName: string) => {
     const ext = fileName.split('.').pop()?.toLowerCase();
     if (['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp'].includes(ext || '')) {
-      return <Icon icon={Image02Icon} className="w-5 h-5 text-blue-500" />;
+      return <Icon icon={Image02Icon} className="w-5 h-5 shrink-0 text-primary" />;
     }
     if (['mp4', 'avi', 'mov', 'wmv', 'flv', 'mkv'].includes(ext || '')) {
-      return <Icon icon={Video01Icon} className="w-5 h-5 text-purple-500" />;
+      return <Icon icon={Video01Icon} className="w-5 h-5 shrink-0 text-purple-500" />;
     }
     if (['pdf', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext || '')) {
-      return <Icon icon={File01Icon} className="w-5 h-5 text-orange-500" />;
+      return <Icon icon={File01Icon} className="w-5 h-5 shrink-0 text-orange-500" />;
     }
     return <Icon icon={File01Icon} className="w-5 h-5 text-muted-foreground" />;
   };
@@ -242,7 +236,7 @@ export const VaultUI: React.FC = () => {
   if (!address) {
     return (
       <>
-        <Header title="My Vault" showSearch={false} />
+        <Header title="My Vault" />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="text-center">
             <Icon icon={AlertCircleIcon} className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
@@ -258,18 +252,18 @@ export const VaultUI: React.FC = () => {
 
   return (
     <>
-      <Header title="My Vault" showSearch={true} />
+      <Header title="My Vault" search={search} onSearchChange={setSearch} />
 
-      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
+      <main className="px-4 py-6 sm:px-6 lg:px-10">
         {/* Action Buttons & Stats */}
-        <div className="flex items-center gap-4 mb-8 flex-wrap">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-8">
           {/* Upload Button */}
           <button
             ref={uploadButtonRef}
             onClick={() => setShowUploadModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary text-white rounded-2xl hover:bg-primary/90 transition-all cursor-pointer font-medium shadow-sm"
+            className="flex items-center justify-center gap-2 min-w-0 px-4 min-h-16 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors cursor-pointer font-medium shadow-sm"
           >
-            <Icon icon={Upload01Icon} className="w-7 h-7" />
+            <Icon icon={Upload01Icon} className="w-5 h-5 shrink-0" />
             <span className='text-sm font-medium'>Upload File</span> 
           </button>
 
@@ -277,68 +271,74 @@ export const VaultUI: React.FC = () => {
           <button
             ref={createButtonRef}
             onClick={() => setShowCreateModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary/10 text-primary rounded-2xl hover:bg-primary/20 transition-all font-medium cursor-pointer"
+            className="flex items-center justify-center gap-2 min-w-0 px-4 min-h-16 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-colors font-medium cursor-pointer"
           >
-            <Icon icon={Add01Icon} className="w-7 h-7" />
-            <span className='text-sm font-medium'>Create</span> 
+            <Icon icon={Add01Icon} className="w-5 h-5 shrink-0" />
+            <span className='text-sm font-medium'>Create folder</span> 
           </button>
 
           {/* Documents Stat */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed border-border cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{documentCount}</p>
+              <p className="text-2xl font-semibold text-primary-text">{documentCount}</p>
               <p className="text-xs text-muted-foreground mt-1">Documents</p>
             </div>
-            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
           {/* Photos Stat */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed border-border cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{photoCount}</p>
+              <p className="text-2xl font-semibold text-primary-text">{photoCount}</p>
               <p className="text-xs text-muted-foreground mt-1">Photos</p>
             </div>
-            <Icon icon={Image02Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Image02Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
           {/* Videos Stat */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed border-border cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{videoCount}</p>
+              <p className="text-2xl font-semibold text-primary-text">{videoCount}</p>
               <p className="text-xs text-muted-foreground mt-1">Videos</p>
             </div>
-            <Icon icon={Video01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Video01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
           {/* Other Stat */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed border-border cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{otherCount}</p>
+              <p className="text-2xl font-semibold text-primary-text">{otherCount}</p>
               <p className="text-xs text-muted-foreground mt-1">Other</p>
             </div>
-            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
         </div>
 
         {/* Filters and View Controls */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
-            {/* Sort Dropdown */}
-            <div className="relative">
-              <button className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors">
-                
-                <span className="text-sm text-foreground">Sort</span>
-                <Icon icon={ArrowDown01Icon} className="w-4 h-4 text-muted-foreground" />
-              </button>
-            </div>
-
-            {/* Type Filter Dropdown */}
-            <div className="relative">
-              <button className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-accent transition-colors">
-                <span className="text-sm text-foreground">Type</span>
-                <Icon icon={ArrowDown01Icon} className="w-4 h-4 text-muted-foreground" />
-              </button>
-            </div>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2 min-w-0">
+            <select
+              aria-label="Sort files"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="min-h-11 px-3 bg-card border border-border rounded-lg text-sm text-foreground"
+            >
+              <option value="name">Name</option>
+              <option value="date">Newest</option>
+              <option value="size">Largest</option>
+            </select>
+            <select
+              aria-label="Filter by type"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value as typeof filterType)}
+              className="min-h-11 px-3 bg-card border border-border rounded-lg text-sm text-foreground"
+            >
+              <option value="all">All types</option>
+              <option value="documents">Documents</option>
+              <option value="photos">Photos</option>
+              <option value="videos">Videos</option>
+              <option value="other">Other</option>
+            </select>
           </div>
 
           {/* View Mode Toggle */}
@@ -369,18 +369,15 @@ export const VaultUI: React.FC = () => {
           </div>
         ) : sortedFiles.length === 0 ? (
           /* Empty State */
-          <div className="flex flex-col items-center justify-center py-20 bg-muted/30 rounded-2xl">
-            <div className="relative mb-6">
-              <div className="w-32 h-32 bg-primary/10 rounded-2xl flex items-center justify-center">
-                <Icon icon={Folder01Icon} className="w-16 h-16 text-primary" />
-              </div>
-              <div className="absolute -top-2 -right-2 w-12 h-12 bg-primary rounded-xl flex items-center justify-center">
-                <Icon icon={Upload01Icon} className="w-6 h-6 text-white" />
+          <div className="flex flex-col items-center justify-center py-16 px-4 text-center bg-card border border-border rounded-xl">
+            <div className="mb-4">
+              <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center">
+                <Icon icon={Folder01Icon} className="w-8 h-8 text-primary" />
               </div>
             </div>
-            <h3 className="text-2xl font-semibold text-foreground mb-2">Your vault is empty!</h3>
+            <h3 className="text-lg font-semibold text-primary-text mb-1">{allFiles.length ? 'No files match' : 'Your vault is empty'}</h3>
             <p className="text-muted-foreground text-center max-w-md">
-              Upload your first file or create a folder to keep<br />your data safe and organized on-chain.
+              {allFiles.length ? 'Try another search or file type.' : 'Upload your first file to get started.'}
             </p>
           </div>
         ) : (
@@ -392,50 +389,51 @@ export const VaultUI: React.FC = () => {
                 <table className="w-full">
                   <thead className="bg-muted/30 border-b border-border">
                     <tr>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Name</th>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Owner</th>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Activity</th>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Location</th>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Size</th>
-                      <th className="text-left px-6 py-3 text-sm font-medium text-muted-foreground">Action</th>
+                      <th className="text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Name</th>
+                      <th className="hidden lg:table-cell text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Owner</th>
+                      <th className="hidden sm:table-cell text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Added</th>
+                      <th className="hidden lg:table-cell text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Location</th>
+                      <th className="text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Size</th>
+                      <th className="text-left px-4 sm:px-6 py-3 text-sm font-medium text-muted-foreground">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {sortedFiles.map((file: any, index: number) => (
                       <tr key={index} className="hover:bg-muted/20 transition-colors">
-                        <td className="px-6 py-4">
+                        <td className="px-4 sm:px-6 py-4">
                           <div className="flex items-center gap-3">
                             {getFileIcon(file.file_name)}
-                            <span className="text-sm font-medium text-foreground">{file.file_name}</span>
+                            <span className="text-sm font-medium text-foreground break-all min-w-32">{file.file_name}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="hidden lg:table-cell px-4 sm:px-6 py-4">
                           <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                            <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
                               <span className="text-xs font-semibold text-white">
-                                {address?.slice(2, 4).toUpperCase()}
+                                {(file.access_type === 'shared' ? file.uploader_address : address)?.slice(2, 4).toUpperCase()}
                               </span>
                             </div>
-                            <span className="text-sm text-foreground">Me</span>
+                            <span className="text-sm text-foreground">{file.access_type === 'shared' ? `${file.uploader_address?.slice(0, 6)}…` : 'Me'}</span>
                           </div>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="hidden sm:table-cell px-4 sm:px-6 py-4">
                           <span className="text-sm text-muted-foreground">
                             {file.created_at ? new Date(file.created_at).toLocaleDateString() : 'N/A'}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="hidden lg:table-cell px-4 sm:px-6 py-4">
                           <span className="text-sm text-muted-foreground">My Vault</span>
                         </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm text-muted-foreground">
+                        <td className="px-4 sm:px-6 py-4">
+                          <span className="text-sm text-muted-foreground whitespace-nowrap">
                             {file.file_size ? formatFileSize(file.file_size) : 'N/A'}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-4 sm:px-6 py-4">
                           <button
                             onClick={(e) => handleOpenFileActions(e, file)}
-                            className="p-1 hover:bg-accent rounded transition-colors"
+                            aria-label={`Actions for ${file.file_name}`}
+                            className="w-11 h-11 flexCenter hover:bg-accent rounded-lg transition-colors"
                           >
                             <Icon icon={MoreVerticalIcon} className="w-5 h-5 text-muted-foreground" />
                           </button>
@@ -459,7 +457,7 @@ export const VaultUI: React.FC = () => {
                       </div>
                       <button
                         onClick={(e) => handleOpenFileActions(e, file)}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-accent rounded transition-all"
+                        className="lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 p-1 hover:bg-accent rounded transition-all"
                       >
                         <Icon icon={MoreVerticalIcon} className="w-5 h-5 text-muted-foreground" />
                       </button>

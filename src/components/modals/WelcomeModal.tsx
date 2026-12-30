@@ -39,18 +39,18 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-5">
-          <img src={logo} alt="Blault" className="w-12 h-12" />
-          <span className="text-2xl font-semibold text-primary-text">Blault</span>
+          <img src={logo} alt="Blaut" className="w-12 h-12" />
+          <span className="text-2xl font-semibold text-primary-text">Blaut</span>
         </div>
 
         {/* Title */}
         <h2 className="text-[24px] font-semibold text-center text-primary-text mb-1">
-          Your Secure Vault is Ready!
+          Your vault is ready
         </h2>
 
         {/* Subtitle */}
         <p className="text-center text-muted-foreground mb-8 text-[14px]">
-          You can now upload and protect your records.
+          Files you add are encrypted before they are uploaded.
         </p>
 
         {/* Illustration */}

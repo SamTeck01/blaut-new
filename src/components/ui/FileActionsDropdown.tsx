@@ -66,18 +66,17 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
 
   // Calculate safe positioning to avoid screen edges
   const safePosition = {
-    top: Math.max(10, position.top - 10), // Ensure it doesn't go above screen
+    top: Math.max(10, Math.min(position.top + 28, window.innerHeight - 210)), // Below the trigger, within the screen
     left: Math.max(10, Math.min(position.left, window.innerWidth - 210)), // Keep within screen bounds
   };
 
   return (
     <div
       ref={dropdownRef}
-      className="fixed z-50 bg-[#1a1a1a] rounded-xl shadow-xl w-[200px] border border-border/20 text-white py-2"
+      className="fixed z-50 bg-popover rounded-xl shadow-lg w-[200px] border border-border text-popover-foreground py-2"
       style={{
         top: safePosition.top,
         left: safePosition.left,
-        transform: 'translateY(-100%)', // Position above the trigger
       }}
     >
       {/* Download */}
@@ -100,14 +99,16 @@ export const FileActionsDropdown: React.FC<FileActionsDropdownProps> = ({
         </button>
       )}
 
-      {/* Share */}
-      <button
-        onClick={() => handleAction(onShare)}
-        className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
-      >
-        <Icon icon={Share08Icon} className="w-4 h-4 text-muted-foreground" />
-        <span className="text-sm font-medium">Share</span>
-      </button>
+      {/* Share - Only the owner can share */}
+      {file?.access_type === 'owner' && (
+        <button
+          onClick={() => handleAction(onShare)}
+          className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-accent/50 transition-colors text-left"
+        >
+          <Icon icon={Share08Icon} className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-medium">Share</span>
+        </button>
+      )}
 
       {/* Delete - Only show for owned files */}
       {file?.access_type === 'owner' && (

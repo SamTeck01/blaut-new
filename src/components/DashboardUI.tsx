@@ -55,6 +55,7 @@ export const DashboardUI: React.FC = () => {
   const [showRenameModal, setShowRenameModal] = useState(false);
   const [renameItem, setRenameItem] = useState<{type: 'file' | 'folder', id: string, name: string} | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [search, setSearch] = useState('');
   
   const createButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -77,11 +78,13 @@ export const DashboardUI: React.FC = () => {
 
   // Get files from vault and folders from folder manager
   const allFiles = files || [];
-  const folders = folderManager.subfolders || [];
+  const matchesSearch = (name?: string) => (name ?? '').toLowerCase().includes(search.trim().toLowerCase());
+  const folders = (folderManager.subfolders || []).filter((f: any) => matchesSearch(f.name));
   const currentFolderFiles = folderManager.currentFolderFiles || [];
   
   // Use current folder files if we're in a folder, otherwise use root files
-  const displayFiles = folderManager.currentFolder ? currentFolderFiles : allFiles.filter((f: any) => !f.folder_id);
+  const displayFiles = (folderManager.currentFolder ? currentFolderFiles : allFiles.filter((f: any) => !f.folder_id))
+    .filter((f: any) => matchesSearch(f.file_name));
   
   // Stats
   const totalFiles = files.length;
@@ -138,6 +141,7 @@ export const DashboardUI: React.FC = () => {
       }, 2000);
     } catch (error) {
       console.error('Failed to share folder:', error);
+      throw error;
     }
   };
 
@@ -156,8 +160,7 @@ export const DashboardUI: React.FC = () => {
 
         // Check if file is on blockchain
         if (!file.contract_file_id) {
-          alert('This file needs to be uploaded to the blockchain before sharing. Please re-upload it.');
-          return;
+          throw new Error('This file needs to be uploaded to the blockchain before sharing. Please re-upload it.');
         }
 
         console.log('🔄 Sharing file:', file.file_name);
@@ -177,6 +180,8 @@ export const DashboardUI: React.FC = () => {
             setShareItem(null);
             resetSharingState();
           }, 2000);
+        } else {
+          throw new Error('The file was not shared. See the message on the page behind this window for the reason.');
         }
         
       } else {
@@ -185,7 +190,7 @@ export const DashboardUI: React.FC = () => {
       }
     } catch (error) {
       console.error('Share failed:', error);
-      alert(`Failed to share: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw error; // ShareModal shows the message
     }
   };
 
@@ -272,7 +277,7 @@ export const DashboardUI: React.FC = () => {
   if (!address) {
     return (
       <>
-        <Header title="Home" showSearch={false} />
+        <Header title="Home" />
         <main className="flex-1 flex items-center justify-center p-6">
           <div className="max-w-md text-center">
             <div className="bg-card rounded-lg shadow-lg p-8 border border-border">
@@ -291,17 +296,17 @@ export const DashboardUI: React.FC = () => {
 
   return (
     <>
-      <Header title="Home" showSearch={true} />
+      <Header title="Home" search={search} onSearchChange={setSearch} />
 
-      <main className="flex-1 overflow-y-auto p-8 md:px-14 bg-background">
+      <main className="px-4 py-6 sm:px-6 lg:px-10">
         {/* Action Buttons & Stats */}
-        <div className="flex items-center gap-4 mb-8 flex-wrap">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 mb-8">
           {/* Upload Button */}
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary text-white rounded-2xl hover:bg-primary/90 transition-all font-medium cursor-pointer shadow-sm"
+            className="flex items-center justify-center gap-2 min-w-0 px-4 min-h-16 bg-primary text-white rounded-xl hover:bg-primary/90 transition-colors font-medium cursor-pointer shadow-sm"
           >
-            <Icon icon={Upload01Icon} className="w-7 h-7" />
+            <Icon icon={Upload01Icon} className="w-5 h-5 shrink-0" />
             <span className='text-sm font-medium text-center'>
               {folderManager.currentFolder 
                 ? `Upload to "${folderManager.currentFolder.name}"` 
@@ -314,9 +319,9 @@ export const DashboardUI: React.FC = () => {
           <button
             ref={createButtonRef}
             onClick={() => setShowCreateModal(true)}
-            className="flex flex-col items-center justify-center gap-2 w-[160px] py-[16px] bg-primary/10 text-primary rounded-2xl hover:bg-primary/20 transition-all font-medium cursor-pointer"
+            className="flex items-center justify-center gap-2 min-w-0 px-4 min-h-16 bg-primary/10 text-primary rounded-xl hover:bg-primary/20 transition-colors font-medium cursor-pointer"
           >
-            <Icon icon={Add01Icon} className="w-7 h-7" />
+            <Icon icon={Add01Icon} className="w-5 h-5 shrink-0" />
             <span className='text-sm font-medium text-center leading-tight'>
               {folderManager.currentFolder 
                 ? `Create in "${folderManager.currentFolder.name}"` 
@@ -326,28 +331,28 @@ export const DashboardUI: React.FC = () => {
           </button>
           
           {/* Stats Cards */}
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{totalFiles}</p>
-              <p className="text-xs text-muted-foreground mt-1">Total Files</p>
+              <p className="text-2xl font-semibold text-primary-text">{totalFiles}</p>
+              <p className="text-xs text-muted-foreground mt-1">Files</p>
             </div>
-            <Icon icon={File01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={File01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{totalFolders}</p>
-              <p className="text-xs text-muted-foreground mt-1">Total Folder</p>
+              <p className="text-2xl font-semibold text-primary-text">{totalFolders}</p>
+              <p className="text-xs text-muted-foreground mt-1">Folders</p>
             </div>
-            <Icon icon={Folder01Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Folder01Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
 
-          <div className="flex items-center gap-2 w-[160px] px-3 py-[16px] justify-between rounded-2xl border-[0.7px] border-dashed cursor-pointer">
+          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
             <div>
-              <p className="text-3xl font-medium text-foreground">{sharedFiles}</p>
+              <p className="text-2xl font-semibold text-primary-text">{sharedFiles}</p>
               <p className="text-xs text-muted-foreground mt-1">Shared</p>
             </div>
-            <Icon icon={Share08Icon} className="w-8 h-8 text-muted-foreground" />
+            <Icon icon={Share08Icon} className="w-6 h-6 text-muted-foreground" />
           </div>
         </div>
 
@@ -427,15 +432,15 @@ export const DashboardUI: React.FC = () => {
                     className="bg-card border border-border rounded-xl p-4 hover:bg-accent/30 transition-all cursor-pointer group"
                   >
                     <div className="flex items-start justify-between mb-3">
-                      <Icon icon={Folder01Icon} className="w-10 h-10 text-blue-500" />
+                      <Icon icon={Folder01Icon} className="w-10 h-10 text-primary" />
                       <button 
                         onClick={(e) => {
                           e.stopPropagation();
                           openShareModal('folder', folder.id, folder.name);
                         }}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity"
                       >
-                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
+                        <Icon icon={Share08Icon} className="w-4 h-4 text-muted-foreground" />
                       </button>
                     </div>
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
@@ -513,10 +518,10 @@ export const DashboardUI: React.FC = () => {
             <div className="text-center py-16 bg-card rounded-xl border border-border">
               <Icon icon={File01Icon} className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-2">
-                {folderManager.currentFolder ? 'This folder is empty.' : 'No files or folders yet.'}
+                {search ? 'Nothing matches your search.' : folderManager.currentFolder ? 'This folder is empty.' : 'No files or folders yet.'}
               </p>
               <p className="text-sm text-muted-foreground">
-                {folderManager.currentFolder ? 'Upload files or create folders here!' : 'Upload your first encrypted file or create a folder above!'}
+                {search ? 'Try another name.' : 'Upload a file or create a folder to get started.'}
               </p>
             </div>
           ) : viewMode === 'grid' ? (
@@ -529,7 +534,7 @@ export const DashboardUI: React.FC = () => {
                   className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group relative"
                 >
                   <div className="bg-blue-500/10 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <Icon icon={Folder01Icon} className="w-12 h-12 text-blue-500" />
+                    <Icon icon={Folder01Icon} className="w-12 h-12 text-primary" />
                   </div>
                   <div className="mb-3 overflow-hidden">
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
@@ -539,7 +544,7 @@ export const DashboardUI: React.FC = () => {
                       Folder • {folder.access_type === 'shared' ? 'Shared' : 'Owned'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -560,7 +565,7 @@ export const DashboardUI: React.FC = () => {
                   className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group relative"
                 >
                   <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <Icon icon={File01Icon} className="w-12 h-12 text-[#0EA5E9]" />
+                    <Icon icon={File01Icon} className="w-12 h-12 text-primary" />
                   </div>
                   <div className="mb-3 overflow-hidden">
                     <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={file.file_name}>
@@ -570,14 +575,14 @@ export const DashboardUI: React.FC = () => {
                       {file.file_type} • {formatFileSize(file.file_size)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDownload(file);
                       }}
                       disabled={downloadState.isDownloading}
-                      className="flex-1 bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
                     >
                       <Icon icon={Download01Icon} className="w-3 h-3" />
                       Download
@@ -612,10 +617,10 @@ export const DashboardUI: React.FC = () => {
                   onClick={() => handleFolderClick(folder)}
                   className="border border-border rounded-xl p-4 hover:bg-accent/30 transition-colors bg-card cursor-pointer"
                 >
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3 flex-1">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-48">
                       <div className="bg-blue-500/10 rounded-lg p-2">
-                        <Icon icon={Folder01Icon} className="w-6 h-6 text-blue-500" />
+                        <Icon icon={Folder01Icon} className="w-6 h-6 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate" title={folder.name}>
@@ -636,7 +641,7 @@ export const DashboardUI: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -648,15 +653,6 @@ export const DashboardUI: React.FC = () => {
                         Share
                       </button>
                       
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // Add folder actions menu here if needed
-                        }}
-                        className="p-2 hover:bg-accent rounded-lg transition-colors"
-                      >
-                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
-                      </button>
                     </div>
                   </div>
                 </div>
@@ -668,10 +664,10 @@ export const DashboardUI: React.FC = () => {
                   key={file.id}
                   className="border border-border rounded-xl p-4 hover:bg-accent/30 transition-colors bg-card"
                 >
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3 flex-1">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-48">
                       <div className="bg-accent/30 rounded-lg p-2">
-                        <Icon icon={File01Icon} className="w-6 h-6 text-[#0EA5E9]" />
+                        <Icon icon={File01Icon} className="w-6 h-6 text-primary" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h4 className="font-medium text-foreground text-sm truncate" title={file.file_name}>
@@ -694,11 +690,11 @@ export const DashboardUI: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleDownload(file)}
                         disabled={downloadState.isDownloading}
-                        className="bg-[#0EA5E9] hover:bg-[#0284C7] text-white px-4 py-2 rounded-lg text-xs disabled:opacity-50 flex items-center gap-2"
+                        className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-xs disabled:opacity-50 flex items-center gap-2"
                       >
                         {downloadState.isDownloading ? (
                           <>

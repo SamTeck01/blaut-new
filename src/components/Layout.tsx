@@ -4,32 +4,21 @@ import { Menu01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Sidebar } from './Sidebar';
 
+const SECTION_PATHS: Record<string, string> = {
+  home: '/dashboard',
+  vault: '/vault',
+  shared: '/shared',
+  emergency: '/emergency',
+};
+
 export const Layout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Determine active section based on route
-  const getSectionFromPath = (path: string) => {
-    if (path === '/dashboard') return 'home';
-    if (path === '/vault') return 'vault';
-    if (path === '/shared') return 'shared';
-    if (path === '/emergency') return 'emergency';
-    if (path === '/emergency-responder') return 'emergency-responder';
-    if (path === '/debug') return 'debug';
-    return 'home';
-  };
-
-  // Handle section navigation
-  const handleSectionChange = (section: string) => {
-    if (section === 'home') navigate('/dashboard');
-    else if (section === 'vault') navigate('/vault');
-    else if (section === 'shared') navigate('/shared');
-    else if (section === 'emergency') navigate('/emergency');
-    else if (section === 'emergency-responder') navigate('/emergency-responder');
-    else if (section === 'debug') navigate('/debug');
-  };
+  const activeSection =
+    Object.keys(SECTION_PATHS).find((section) => location.pathname.startsWith(SECTION_PATHS[section])) ?? 'home';
 
   // Close mobile menu when route changes
   useEffect(() => {
@@ -48,28 +37,25 @@ export const Layout: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex h-screen bg-background">
-      <Sidebar 
-        activeSection={getSectionFromPath(location.pathname)} 
-        onSectionChange={handleSectionChange}
-        collapsed={sidebarCollapsed}
+    <div className="flex h-dvh bg-background">
+      <Sidebar
+        activeSection={activeSection}
+        onSectionChange={(section) => navigate(SECTION_PATHS[section] ?? '/dashboard')}
+        collapsed={sidebarCollapsed && !mobileMenuOpen}
         onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
         isMobileOpen={mobileMenuOpen}
         onMobileClose={() => setMobileMenuOpen(false)}
       />
-      
-      <div className="flex-1 flex flex-col min-h-0">
-        {/* Mobile Menu Button */}
-        <div className="lg:hidden fixed top-4 left-4 z-30">
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="p-2 bg-card border border-border rounded-lg shadow-lg hover:bg-accent transition-colors"
-          >
-            <Icon icon={Menu01Icon} className="w-6 h-6 text-foreground" />
-          </button>
-        </div>
-        
-        {/* Main Content Area - Scrollable */}
+
+      <div className="relative flex-1 min-w-0 flex flex-col min-h-0">
+        <button
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open menu"
+          className="lg:hidden absolute top-2 left-2 z-30 w-11 h-11 flexCenter rounded-lg hover:bg-accent transition-colors"
+        >
+          <Icon icon={Menu01Icon} className="w-6 h-6 text-foreground" />
+        </button>
+
         <div className="flex-1 bg-background overflow-y-auto">
           <Outlet />
         </div>

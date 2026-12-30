@@ -1,22 +1,18 @@
 import React, { useState, useRef } from 'react';
 import { useAccount } from 'wagmi';
-import { 
-  Search01Icon,
-  Notification02Icon,
-  Moon02Icon,
-  Sun03Icon,
-  ArrowDown01Icon
-} from '@hugeicons/core-free-icons';
+import { Search01Icon, Moon02Icon, Sun03Icon, ArrowDown01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { useTheme } from './ThemeProvider';
 import { UserSettingsModal } from './modals';
 
-interface HeaderProps { 
-  title?: string;  
-  showSearch?: boolean;
+interface HeaderProps {
+  title?: string;
+  /** Pass both to show a search box that filters the page's files. */
+  search?: string;
+  onSearchChange?: (value: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ title = 'Home', showSearch = true }) => {
+export const Header: React.FC<HeaderProps> = ({ title = 'Home', search = '', onSearchChange }) => {
   const { address } = useAccount();
   const { theme, setTheme } = useTheme();
   const [showUserSettings, setShowUserSettings] = useState(false);
@@ -24,67 +20,68 @@ export const Header: React.FC<HeaderProps> = ({ title = 'Home', showSearch = tru
 
   return (
     <>
-    <header className="sticky top-0 z-20 bg-background ps-2 px-18 py-0 md:ps-14 md:py-2 lg:pt-3 border-b border-border">
-      <div className="flex items-center justify-between gap-5">
-        <div className="flex items-center gap-4 w-full">
-          <h1 className="text-xl font-semibold text-foreground ml-16 lg:ml-0 overflow-ellipsis whitespace-nowrap">{title}</h1>
-          
-          {/* Search */}
-          {showSearch && (
-            <div className="relative hidden md:block w-full">
+      <header className="sticky top-0 z-20 bg-background border-b border-border pl-16 pr-3 sm:pr-6 lg:px-10">
+        <div className="min-h-15 flex items-center justify-between gap-3 lg:gap-6">
+          <h1 className="text-lg lg:text-xl font-semibold text-primary-text truncate">{title}</h1>
+
+          {onSearchChange && (
+            <div className="relative hidden md:block flex-1 max-w-lg">
               <Icon icon={Search01Icon} className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input
-                type="text"
-                placeholder="Search files..."
-                className="pl-10 pr-4 py-2 bg-background border border-border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary w-full"
+                type="search"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search by file name"
+                aria-label="Search by file name"
+                className="pl-10 pr-4 min-h-10 bg-card border border-border rounded-lg text-sm w-full"
               />
             </div>
           )}
-        </div>
 
-        <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
-          <button
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="p-2 hover:bg-accent rounded-lg transition-colors"
-          >
-            {theme === 'dark' ? (
-              <Icon icon={Sun03Icon} className="w-5 h-5 text-foreground" />
-            ) : (
-              <Icon icon={Moon02Icon} className="w-5 h-5 text-foreground" />
-            )}
-          </button>
-
-          {/* Notifications */}
-          <button className="p-2 hover:bg-accent rounded-lg transition-colors relative">
-            <Icon icon={Notification02Icon} className="w-5 h-5 text-foreground" />
-          </button>
-
-          {/* User Profile */}
-          {address && (
+          <div className="flex items-center shrink-0">
             <button
-              ref={userButtonRef}
-              onClick={() => setShowUserSettings(true)}
-              className="flex items-center gap-2 hover:bg-accent rounded-lg px-3 py-2 transition-colors"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="w-11 h-11 flexCenter hover:bg-accent rounded-lg transition-colors cursor-pointer"
             >
-              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-xs font-semibold text-primary-foreground">
+              <Icon icon={theme === 'dark' ? Sun03Icon : Moon02Icon} className="w-5 h-5 text-foreground" />
+            </button>
+
+            {address && (
+              <button
+                ref={userButtonRef}
+                onClick={() => setShowUserSettings(true)}
+                aria-label="Account"
+                className="flex items-center gap-1 min-h-11 px-2 hover:bg-accent rounded-lg transition-colors cursor-pointer"
+              >
+                <span className="w-8 h-8 bg-primary rounded-full flexCenter text-xs font-semibold text-white">
                   {address.slice(2, 4).toUpperCase()}
                 </span>
-              </div>
-              <Icon icon={ArrowDown01Icon} className="w-4 h-4 text-muted-foreground" />
-            </button>
-          )}
+                <Icon icon={ArrowDown01Icon} className="w-4 h-4 text-muted-foreground" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    {/* User Settings Modal */}
-    <UserSettingsModal
-      isOpen={showUserSettings}
-      onClose={() => setShowUserSettings(false)}
-      buttonRef={userButtonRef}
-    />
+      {onSearchChange && (
+        <div className="md:hidden px-4 pt-4">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search by file name"
+            aria-label="Search by file name"
+            className="w-full px-3 min-h-11 bg-card border border-border rounded-lg text-base"
+          />
+        </div>
+      )}
+
+      <UserSettingsModal
+        isOpen={showUserSettings}
+        onClose={() => setShowUserSettings(false)}
+        buttonRef={userButtonRef}
+      />
     </>
   );
 };

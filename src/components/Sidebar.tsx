@@ -2,7 +2,7 @@ import React from 'react';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon } from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
-import { FrequentFolders } from './FrequentFolders';
+import { useDisconnect } from 'wagmi';
 
 interface SidebarItemProps {
   icon: React.ReactNode;
@@ -16,7 +16,7 @@ interface SidebarItemProps {
 const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, active, onClick, danger, collapsed }) => (
   <button
     onClick={onClick}
-    className={`w-full flex items-center gap-3 cursor-pointer ${collapsed ? 'px-4 justify-start' : 'px-4'} py-2.5 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer hover:border-r-2 ${
+    className={`w-full flex items-center gap-3 cursor-pointer ${collapsed ? 'px-4' : 'px-4'} min-h-11 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer hover:border-r-2 ${
       active
         ? 'bg-primary/10 text-primary border-r-2 !border-r-primary'
         : danger
@@ -54,6 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen = false,
   onMobileClose
 }) => {
+  const { disconnect } = useDisconnect();
   const mainNavItems = [
     { icon: Home01Icon, label: 'Home', section: 'home' },
     { icon: FolderSecurityIcon, label: 'My Vault', section: 'vault' },
@@ -67,10 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Log out', 
       section: 'logout', 
       danger: true,
-      onClick: () => {
-        // Handle logout
-        console.log('Logout clicked');
-      }
+      onClick: () => disconnect()
     },
   ];
 
@@ -99,15 +97,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div 
             className={`flexCenter gap-3 ${collapsed ? 'w-full ' : ''}`}
           >
-            <img src={logo} alt="Blault" className="w-10 h-10 flex-shrink-0 cursor-pointer" onClick={onToggleCollapse}/>
-            {!collapsed && <span className="text-2xl font-medium text-foreground">Blault</span>}
+            <img src={logo} alt="Blaut" className="w-9 h-9 flex-shrink-0 cursor-pointer" onClick={onToggleCollapse}/>
+            {!collapsed && <span className="text-xl font-semibold text-primary-text">Blaut</span>}
           </div>
           
           {/* Close button for mobile */}
-          {!isMobileOpen && (
+          {isMobileOpen && (
             <button
+              aria-label="Close menu"
               onClick={onMobileClose}
-              className="lg:hidden p-1 hover:bg-accent rounded-md transition-colors"
+              className="lg:hidden w-11 h-11 flexCenter hover:bg-accent rounded-md transition-colors"
             >
               <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
             </button>
@@ -116,6 +115,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Toggle button for desktop */}
           {!isMobileOpen && (
             <button
+              aria-label="Collapse menu"
               onClick={onToggleCollapse}
               className={`cursor-pointer p-1 hover:bg-accent rounded-md transition-colors ${collapsed ? 'hidden' : 'block'}`}
             >
@@ -139,13 +139,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             />
           ))}
         </nav>
-
-        {/* Frequent Folders - Only show when not collapsed and on home */}
-        {!collapsed && activeSection === 'home' && (
-          <div className="px-4 pb-4">
-            <FrequentFolders className="border-t border-border pt-4" />
-          </div>
-        )}
 
         {/* Bottom Actions */}
         <div className="p-4 border-t border-border space-y-1">

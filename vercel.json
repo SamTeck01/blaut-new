@@ -1,4 +1,6 @@
 {
+  "framework": "vite",
+  "installCommand": "pnpm install --frozen-lockfile",
   "rewrites": [
     {
       "source": "/(.*)",

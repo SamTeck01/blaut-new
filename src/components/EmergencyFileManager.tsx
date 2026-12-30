@@ -40,7 +40,6 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
 
   const { markFileAsEmergency, unmarkFileAsEmergency } = useEmergencyAccess();
 
-  console.log("files", files)
   // Load user's files with emergency status
   useEffect(() => {
     const loadFiles = async () => {
@@ -175,7 +174,7 @@ export const EmergencyFileManager: React.FC<EmergencyFileManagerProps> = () => {
       ) : (
         <div className="bg-card rounded-lg border border-border overflow-hidden">
           {/* Table Header */}
-          <div className="grid grid-cols-[1fr_150px_100px_80px] gap-4 px-6 py-3 bg-muted/30 border-b border-border text-sm font-medium text-muted-foreground">
+          <div className="hidden md:grid grid-cols-[1fr_120px_90px_150px] gap-4 px-6 py-3 bg-muted/30 border-b border-border text-sm font-medium text-muted-foreground">
             <div>File name</div>
             <div>Date added</div>
             <div>Size</div>
@@ -212,6 +211,7 @@ interface EmergencyFileItemProps {
 const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
   file,
   onToggle,
+  isProcessing,
   formatFileSize,
   formatDate
 }) => {
@@ -243,10 +243,10 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
   const iconColor = getFileIconColor(extension);
 
   return (
-    <div className="grid grid-cols-[1fr_150px_100px_80px] gap-4 px-6 py-4 hover:bg-muted/30 transition-colors items-center">
+    <div className="grid grid-cols-[1fr_auto] md:grid-cols-[1fr_120px_90px_150px] gap-x-4 gap-y-1 px-4 md:px-6 py-3 hover:bg-muted/30 transition-colors items-center">
  
       {/* File name with icon */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 min-w-0 col-span-2 md:col-span-1">
         <Icon icon={File01Icon} className={`w-5 h-5 ${iconColor}`} />
         <span className="text-sm text-foreground truncate">{file.file_name}</span>
       </div>
@@ -257,25 +257,26 @@ const EmergencyFileItem: React.FC<EmergencyFileItemProps> = ({
       </div>
 
       {/* Size */}
-      <div className="text-sm text-muted-foreground">
+      <div className="hidden md:block text-sm text-muted-foreground">
         {formatFileSize(file.file_size)}
       </div>
 
       {/* Action menu */}
       <div className="relative">
         <button
+          disabled={isProcessing}
           onClick={() => {
             onToggle(file, isEmergencyFile);
           }}
-          className="w-full px-4 py-2 text-left text-sm hover:bg-muted transition-colors flex items-center gap-2 cursor-pointer"
+          className="min-h-11 px-3 text-left text-sm rounded-lg hover:bg-muted disabled:opacity-50 transition-colors flex items-center gap-2 cursor-pointer"
         >
           {isEmergencyFile ? (
-            <span className='whitespace-nowrap overflow-ellipsis  flex items-center gap-1 text-[10px]'>
+            <span className='whitespace-nowrap overflow-ellipsis  flex items-center gap-1 text-sm'>
               <Icon icon={ViewOffSlashIcon} className="w-4 h-4 " />
               Remove Access
             </span>
           ) : (
-            <span className='text-green-500 whitespace-nowrap overflow-ellipsis flex items-center gap-1 text-[10px]'>
+            <span className='text-primary whitespace-nowrap overflow-ellipsis flex items-center gap-1 text-sm'>
               <Icon icon={ViewIcon} className="w-3 h-3 " />
               Add Access
             </span>
