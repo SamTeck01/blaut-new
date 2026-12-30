@@ -1,0 +1,28 @@
+# Publishes a copy of the site to https://samteck01.github.io/blaut-new/
+name: GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y pnpm@10.28.0 install --frozen-lockfile
+      - run: bash scripts/build-pages.sh
+      - name: Push the built site to the gh-pages branch
+        working-directory: dist-pages
+        run: |
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="$GITHUB_ACTOR" -c user.email="$GITHUB_ACTOR@users.noreply.github.com" commit -qm "Publish $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" gh-pages
