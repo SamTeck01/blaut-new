@@ -397,14 +397,14 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
               }}
             />
 
-            <main className="px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25 pt-1 lg:pt-11 pb-28 sm:pb-14 space-y-8 lg:space-y-15">
+            <main className="px-4 sm:px-6 lg:px-10 2xl:px-25 pt-1 lg:pt-5 tall:pt-11 pb-28 sm:pb-14 space-y-8 tall:lg:space-y-15">
               <p role="status" className={notice ? 'text-sm text-primary-text break-words lg:-mt-8 lg:mb-6' : 'sr-only'}>
                 {notice}
               </p>
 
               {section === 'home' && (
                 <>
-                  <div className="hidden sm:grid grid-cols-2 md:grid-cols-5 gap-3 xl:gap-6">
+                  <div className="hidden sm:grid grid-cols-2 md:grid-cols-5 gap-3 2xl:gap-6">
                     {uploadTiles}
                     <StatTile value={mine.filter((item) => !item.folder).length} label="Total Files" icon={FileEmpty02Icon} />
                     <StatTile value={folders.length} label="Total Folder" icon={Folder02Icon} />
@@ -413,7 +413,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                   {!search && folders.length > 0 && (
                     <section className="hidden sm:block">
                       <SectionTitle>Frequent folders</SectionTitle>
-                      <div className="mt-6 grid grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-3">
+                      <div className="mt-6 grid grid-cols-2 xl:grid-cols-4 gap-x-4 2xl:gap-x-8 gap-y-3">
                         {folders.slice(0, 4).map((item) => (
                           <FolderCard key={item.id} name={item.name} note="In My Vault" onOpen={() => go('vault', item.name)} onMenu={row(item).onMenu} />
                         ))}
@@ -440,7 +440,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
 
               {table && (
                 <>
-                  <div className="hidden sm:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 xl:gap-6">
+                  <div className="hidden sm:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 2xl:gap-6">
                     {uploadTiles}
                     <StatTile value={documents} label="Documents" icon={File02Icon} />
                     <StatTile value={count('Photo')} label="Photos" icon={Album02Icon} />
@@ -596,7 +596,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                         <Empty title="File empty!">Files marked for emergencies are listed here.</Empty>
                       )
                     ) : contacts.length ? (
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-8">
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 2xl:gap-8">
                         {contacts.map((contact) => (
                           <li key={contact.name} className="rounded-xl border border-border bg-background lg:bg-card p-6 lg:p-8">
                             <p className="flex items-center gap-5 text-primary-text">
@@ -604,7 +604,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                               <span className="truncate">{contact.name}</span>
                             </p>
                             <p className="mt-6 flex items-center gap-2">
-                              <span className="flex-1 truncate">{contact.address}</span>
+                              <span className="flex-1 truncate" title={contact.address}>{`${contact.address.slice(0, 6)}…${contact.address.slice(-4)}`}</span>
                               <button
                                 aria-label={`Copy address of ${contact.name}`}
                                 onClick={() => navigator.clipboard.writeText(contact.address).then(() => setNotice('Address copied.'), () => {})}

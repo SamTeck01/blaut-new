@@ -7,7 +7,7 @@ import { EmergencyBanner, EmergencySteps } from '../components/public/EmergencyS
 export const EmergencyAccessLearnPage: React.FC = () => (
   <>
     <Header title="How It Works" />
-    <main className="px-4 py-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25">
+    <main className="px-4 py-4 sm:px-6 lg:px-10 2xl:px-25">
       <Link to="/emergency" className="inline-flex items-center min-h-11 mb-2 text-primary hover:underline">
         Back to Emergency Access
       </Link>

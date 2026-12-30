@@ -15,20 +15,22 @@ import { FolderCard, TypeIcon } from '../components/ui/vault';
 const APP_WIDTH = 1440;
 const APP_HEIGHT = 900;
 
-/** The real app screens, scaled to fit and not interactive. Phones get the phone layout at full size. */
+/** The real app screens, scaled to fit and not interactive. Tablets and phones get their own layout, because it follows the window width. */
 const AppPreview = () => {
   const box = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
+  const [size, setSize] = useState({ app: 0, scale: 0 });
+  const { app, scale } = size;
   useEffect(() => {
     const measure = () => {
       const width = box.current?.clientWidth ?? 0;
-      setScale(window.innerWidth >= 1024 ? width / APP_WIDTH : 1);
+      const app = window.innerWidth >= 1024 ? APP_WIDTH : window.innerWidth >= 640 ? window.innerWidth : width;
+      setSize({ app, scale: app ? width / app : 0 });
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
-  const large = scale !== 1;
+  const large = app >= 640;
   useEffect(() => {
     box.current?.setAttribute('inert', '');
   }, []);
@@ -37,11 +39,11 @@ const AppPreview = () => {
     <div
       ref={box}
       aria-hidden
-      className="max-lg:max-w-[390px] mx-auto rounded-[1.75rem] lg:rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/20 text-left text-foreground [contain:paint]"
+      className="max-sm:max-w-[390px] mx-auto rounded-[1.75rem] sm:rounded-2xl overflow-hidden border border-border shadow-2xl shadow-black/20 text-left text-foreground [contain:paint]"
       style={{ height: large ? APP_HEIGHT * scale : 680 }}
     >
       {scale > 0 && (
-        <div style={large ? { width: APP_WIDTH, transform: `scale(${scale})`, transformOrigin: '0 0' } : undefined}>
+        <div style={large ? { width: app, transform: `scale(${scale})`, transformOrigin: '0 0' } : undefined}>
           <DemoApp className={large ? 'h-[900px]' : 'h-[680px]'} />
         </div>
       )}
@@ -125,7 +127,7 @@ export const LandingPage: React.FC = () => {
                 Dr. Bello
               </p>
               <p className="mt-5 flex items-center gap-3">
-                <span className="flex-1 truncate">0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed</span>
+                <span className="flex-1 truncate">0x5aAe…eAed</span>
                 <Icon icon={Copy01Icon} className="w-5 h-5 shrink-0" />
               </p>
               <p className="mt-5 text-right text-sm text-destructive">Remove</p>

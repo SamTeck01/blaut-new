@@ -63,12 +63,12 @@ export const ActionTile: React.FC<{ kind: 'upload' | 'create'; label: string; on
 );
 
 export const StatTile: React.FC<{ value: number; label: string; icon: IconSvgElement }> = ({ value, label, icon }) => (
-  <div className="h-25 px-4 xl:px-6 rounded-2xl border border-dashed border-border flex items-center justify-between gap-2">
+  <div className="h-25 px-4 rounded-2xl border border-dashed border-border flex items-center justify-between gap-2">
     <div className="min-w-0">
       <p className="text-2xl leading-9 text-primary-text">{value}</p>
-      <p className="mt-1 text-sm truncate">{label}</p>
+      <p className="mt-1 text-sm leading-4.5">{label}</p>
     </div>
-    <Icon icon={icon} className="w-8 h-8 shrink-0" />
+    <Icon icon={icon} className="w-6 h-6 shrink-0" />
   </div>
 );
 
@@ -123,7 +123,7 @@ export const FolderCard: React.FC<{
       aria-hidden
       className="absolute bottom-full left-0 h-3.5 w-17 bg-card rounded-tl-xl [clip-path:polygon(0_0,68%_0,100%_100%,0_100%)]"
     />
-    <button onClick={onOpen} className="flex-1 min-w-0 flex items-center gap-3 xl:gap-5 pl-4 xl:pl-6 text-left cursor-pointer">
+    <button onClick={onOpen} className="flex-1 min-w-0 flex items-center gap-3 2xl:gap-5 pl-4 2xl:pl-6 text-left cursor-pointer">
       <TypeIcon name={name} folder className="w-8 h-8" />
       <span className="min-w-0">
         <span className="block truncate text-primary-text">{name}</span>
@@ -212,40 +212,43 @@ const Check: React.FC<{ label: string; checked: boolean; onChange: () => void }>
   />
 );
 
-const Name: React.FC<{ row: FileRow }> = ({ row }) => (
+const Heart: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <span className={`shrink-0 text-primary/25 ${className}`} title="Favorite">
+    <Icon icon={FavouriteIcon} className="w-4 h-4 lg:w-5 lg:h-5 [&_path]:fill-current" />
+    <span className="sr-only">Favorite</span>
+  </span>
+);
+
+const Name: React.FC<{ row: FileRow; wrap?: boolean }> = ({ row, wrap }) => (
   <>
     {row.onOpen ? (
-      <button onClick={row.onOpen} className="truncate text-left hover:text-primary cursor-pointer min-h-6">
+      <button onClick={row.onOpen} className={`${wrap ? 'line-clamp-3 break-words leading-5' : 'truncate'} text-left hover:text-primary cursor-pointer min-h-6`}>
         {row.name}
       </button>
     ) : (
-      <span className="truncate">{row.name}</span>
+      <span className={wrap ? 'line-clamp-3 break-words leading-5' : 'truncate'}>{row.name}</span>
     )}
-    {row.favorite && (
-      <span className="shrink-0 text-primary/25" title="Favorite">
-        <Icon icon={FavouriteIcon} className="w-4 h-4 lg:w-5 lg:h-5 [&_path]:fill-current" />
-        <span className="sr-only">Favorite</span>
-      </span>
-    )}
+    {row.favorite && !wrap && <Heart />}
   </>
 );
 
 const FileGrid: React.FC<{ rows: FileRow[] }> = ({ rows }) => (
-  <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-8">
+  <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4 2xl:gap-8">
     {rows.map((row) => (
       <li key={row.id} className="min-w-0">
         <div className="bg-background lg:bg-card rounded-xl rounded-bl-none p-2.5 lg:p-4 pb-0! relative">
-          <div className="h-21 lg:h-37 rounded-[5px] bg-card lg:bg-background flexCenter">
+          <div className="h-21 lg:h-37 relative rounded-[5px] bg-card lg:bg-background flexCenter">
+            {row.favorite && <Heart className="absolute top-2 right-2" />}
             <TypeIcon name={row.name} folder={row.folder} className="w-9 h-9 lg:w-14 lg:h-14" />
           </div>
           <div className="flex items-center gap-1.5 text-sm lg:text-base text-primary-text min-h-11 lg:min-h-13">
             <span className="flex-1 min-w-0 flex items-center gap-1.5">
-              <Name row={row} />
+              <Name row={row} wrap />
             </span>
             {row.onMenu && <MenuButton label={row.name} onClick={row.onMenu} />}
           </div>
         </div>
-        <p className="w-3/5 bg-background lg:bg-card rounded-bl-xl px-2.5 lg:px-4.5 pb-2.5 lg:pb-4 text-xs lg:text-sm truncate [clip-path:polygon(0_0,100%_0,76%_100%,0_100%)]">
+        <p className="w-4/5 bg-background lg:bg-card rounded-bl-xl px-2.5 lg:px-4.5 pb-2.5 lg:pb-4 text-[11px] sm:text-xs 2xl:text-sm truncate [clip-path:polygon(0_0,100%_0,84%_100%,0_100%)]">
           {row.type}
           {!row.folder && ` • ${row.size}`}
         </p>
@@ -264,7 +267,8 @@ export const FileList: React.FC<{ rows: FileRow[]; view: ViewMode; columns?: Col
 
   const used = columns.reduce((sum, column) => sum + column.width, 0);
   const template = {
-    '--wide': `minmax(0,${1160 - used}fr) ${columns.map((c) => `minmax(0,${c.width}fr)`).join(' ')} 4rem`,
+    // Each column is at least as wide as its heading.
+    '--wide': `minmax(0,${1160 - used}fr) ${columns.map((c) => `minmax(${Math.max(4.5, c.label.length * 0.55 + 0.5)}rem,${c.width}fr)`).join(' ')} 4rem`,
     '--narrow': `minmax(0,1fr) ${columns.filter((c) => c.always).map((c) => (c.field === 'size' ? '5rem' : '10rem')).join(' ')} 4rem`,
   } as React.CSSProperties;
   const line = 'grid grid-cols-[minmax(0,1fr)_2.5rem] md:grid-cols-(--narrow) xl:grid-cols-(--wide) items-center gap-x-4 px-4 sm:px-6 lg:px-8 border-b border-border';
@@ -273,7 +277,7 @@ export const FileList: React.FC<{ rows: FileRow[]; view: ViewMode; columns?: Col
 
   return (
     <div role="table" style={template} className="-mx-4 sm:-mx-6 lg:mx-0 lg:rounded-xl lg:bg-card overflow-hidden">
-      <div role="row" className={`${line} hidden md:grid ${selection ? 'min-h-15 font-medium' : 'min-h-17 font-semibold'}`}>
+      <div role="row" className={`${line} hidden md:grid text-sm 2xl:text-base ${selection ? 'min-h-15 font-medium' : 'min-h-17 font-semibold'}`}>
         <span role="columnheader" className="flex items-center gap-8">
           {selection && <Check label="Select all" checked={all} onChange={() => selection.onChange(all ? [] : rows.map((r) => r.id))} />}
           Name

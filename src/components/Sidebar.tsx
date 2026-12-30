@@ -71,11 +71,11 @@ export const Sidebar = <S extends Section>({
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 bg-sidebar border-r border-border pt-11.5 pb-10 pl-8.5 overflow-y-auto transition-[width] ${
-        collapsed ? 'w-26' : 'w-70'
+      className={`hidden lg:flex flex-col shrink-0 bg-sidebar border-r border-border pt-6 pb-4 pl-5 tall:pt-11.5 tall:pb-10 2xl:pl-8.5 overflow-y-auto transition-[width] ${
+        collapsed ? 'w-26' : 'w-62 2xl:w-70'
       }`}
     >
-      <div className="flex items-center gap-3.5 pr-5.5 mb-9">
+      <div className="flex items-center gap-3.5 pr-5.5 mb-4 tall:mb-9">
         {!collapsed && (
           <>
             <img src={logo} alt="" className="w-12.5 h-12.5" />
@@ -91,18 +91,18 @@ export const Sidebar = <S extends Section>({
         </button>
       </div>
 
-      <nav aria-label="App" className="flex-1 flex flex-col gap-4">
+      <nav aria-label="App" className="flex-1 flex flex-col gap-0.5 tall:gap-4">
         {(full ? MAIN : LIVE).map(item)}
         {full && (
           <>
-            <hr className="my-2 mr-8.5" />
+            <hr className="my-1 tall:my-2 mr-8.5" />
             {item('favorites')}
             {item('trash')}
           </>
         )}
       </nav>
 
-      <div className="flex flex-col gap-4 pt-8">
+      <div className="flex flex-col gap-0.5 tall:gap-4 pt-2 tall:pt-8">
         {full && item('settings')}
         {row('Log out', Logout02Icon, onExit, false, true)}
       </div>

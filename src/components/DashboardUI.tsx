@@ -316,8 +316,8 @@ export const DashboardUI: React.FC = () => {
     <>
       <Header title="Home" search={search} onSearchChange={setSearch} />
 
-      <main className="px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25 pt-2 lg:pt-11 pb-28 sm:pb-12">
-        <div className="hidden sm:grid grid-cols-2 md:grid-cols-5 gap-3 xl:gap-6 mb-15">
+      <main className="px-4 sm:px-6 lg:px-10 2xl:px-25 pt-2 lg:pt-5 tall:pt-11 pb-28 sm:pb-12">
+        <div className="hidden sm:grid grid-cols-2 md:grid-cols-5 gap-3 2xl:gap-6 mb-8 tall:mb-15">
           <ActionTile kind="upload" label="Upload" onClick={() => setShowUploadModal(true)} />
           <ActionTile kind="create" label="Create" onClick={() => setShowCreateModal(true)} />
           <StatTile value={totalFiles} label="Total Files" icon={FileEmpty02Icon} />
@@ -385,7 +385,7 @@ export const DashboardUI: React.FC = () => {
         {folderManager.folders.length > 0 && (
           <section className="mb-8">
             <SectionTitle>Frequent folders</SectionTitle>
-            <div className="mt-6 grid grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-3">
+            <div className="mt-6 grid grid-cols-2 xl:grid-cols-4 gap-x-4 2xl:gap-x-8 gap-y-3">
               {folderManager.folders
                 .filter(folder => folder.access_type === 'owner')
                 .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())

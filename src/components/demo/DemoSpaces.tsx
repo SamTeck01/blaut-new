@@ -35,7 +35,7 @@ export const SpaceList: React.FC<{ spaces: Space[]; onOpen: (id: string) => void
           New Space
         </button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4 2xl:gap-8">
         {spaces.map((space) => (
           <button
             key={space.id}
