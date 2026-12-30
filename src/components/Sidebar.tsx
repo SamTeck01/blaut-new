@@ -1,159 +1,131 @@
-import React from 'react';
-import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { Home01Icon, FolderSecurityIcon, Share08Icon, Alert01Icon, Logout03Icon, Cancel01Icon, Layout2ColumnIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon as Icon, type IconSvgElement } from '@hugeicons/react';
+import {
+  Alert01Icon,
+  Delete02Icon,
+  FavouriteIcon,
+  FolderLibraryIcon,
+  FolderTransferIcon,
+  Home01Icon,
+  Layout2ColumnIcon,
+  Logout02Icon,
+  Settings02Icon,
+  WorkflowSquare10Icon,
+} from '@hugeicons/core-free-icons';
 import logo from '../assets/img/logo.png';
-import { useDisconnect } from 'wagmi';
 
-interface SidebarItemProps {
-  icon: React.ReactNode;
-  label: string;
-  active?: boolean;
-  onClick?: () => void;
-  danger?: boolean;
-  collapsed?: boolean;
+export type Section = 'home' | 'vault' | 'shared' | 'space' | 'emergency' | 'favorites' | 'trash' | 'settings';
+/** Screens that work with a wallet today. The demo also has the rest of the design. */
+export type LiveSection = 'home' | 'vault' | 'shared' | 'emergency';
+
+const ITEMS: Record<Section, { icon: IconSvgElement; label: string }> = {
+  home: { icon: Home01Icon, label: 'Home' },
+  vault: { icon: FolderLibraryIcon, label: 'My Vault' },
+  shared: { icon: FolderTransferIcon, label: 'Shared with Me' },
+  space: { icon: WorkflowSquare10Icon, label: 'Space' },
+  emergency: { icon: Alert01Icon, label: 'Emergency Access' },
+  favorites: { icon: FavouriteIcon, label: 'Favorites' },
+  trash: { icon: Delete02Icon, label: 'Trash' },
+  settings: { icon: Settings02Icon, label: 'Settings' },
+};
+const LIVE: LiveSection[] = ['home', 'vault', 'shared', 'emergency'];
+const MAIN: Section[] = ['home', 'vault', 'shared', 'space', 'emergency'];
+
+interface NavProps<S extends Section> {
+  activeSection: Section;
+  onSectionChange: (section: S) => void;
 }
 
-const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, active, onClick, danger, collapsed }) => (
-  <button
-    onClick={onClick}
-    className={`w-full flex items-center gap-3 cursor-pointer ${collapsed ? 'px-4' : 'px-4'} min-h-11 rounded-tl-lg rounded-bl-lg transition-all relative group cursor-pointer hover:border-r-2 ${
-      active
-        ? 'bg-primary/10 text-primary border-r-2 !border-r-primary'
-        : danger
-        ? 'text-destructive hover:bg-destructive/10 hover:!border-r-destructive'
-        : 'text-muted-foreground hover:bg-primary/5 hover:text-foreground hover:!border-r-primary'
-    } ${collapsed ? 'justify-center' : ''}`}
-    title={collapsed ? label : undefined}
-  >
-    {icon}
-    {!collapsed && <span className="text-sm font-medium">{label}</span>}
-    
-    {/* Tooltip for collapsed state */}
-    {collapsed && (
-      <div className="absolute left-full ml-2 px-2 py-1 bg-popover border border-border rounded-md text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none cursor-pointer z-50">
-        {label}
-      </div>
-    )}
-  </button>
-);
-
-interface SidebarProps {
-  activeSection?: string;
-  onSectionChange?: (section: string) => void;
-  collapsed?: boolean;
-  onToggleCollapse?: () => void;
-  isMobileOpen?: boolean;
-  onMobileClose?: () => void;
+interface SidebarProps<S extends Section> extends NavProps<S> {
+  /** Include the designed screens that only the demo has. */
+  full?: boolean;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  onExit: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ 
-  activeSection = 'home', 
+export const Sidebar = <S extends Section>({
+  activeSection,
   onSectionChange,
-  collapsed = false,
+  full,
+  collapsed,
   onToggleCollapse,
-  isMobileOpen = false,
-  onMobileClose
-}) => {
-  const { disconnect } = useDisconnect();
-  const mainNavItems = [
-    { icon: Home01Icon, label: 'Home', section: 'home' },
-    { icon: FolderSecurityIcon, label: 'My Vault', section: 'vault' },
-    { icon: Share08Icon, label: 'Shared with Me', section: 'shared' },
-    { icon: Alert01Icon, label: 'Emergency Access', section: 'emergency' },
-  ];
-
-  const bottomNavItems = [
-    { 
-      icon: Logout03Icon, 
-      label: 'Log out', 
-      section: 'logout', 
-      danger: true,
-      onClick: () => disconnect()
-    },
-  ];
+  onExit,
+}: SidebarProps<S>) => {
+  const row = (label: string, icon: IconSvgElement, onClick: () => void, active = false, danger = false) => (
+    <button
+      key={label}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      aria-label={label}
+      title={collapsed ? label : undefined}
+      className={`w-full min-h-11 shrink-0 flex items-center gap-2.5 px-4 rounded-l-lg border-r-2 cursor-pointer transition-colors ${
+        active ? 'bg-primary/10 text-primary border-primary' : 'border-transparent hover:bg-primary/5'
+      } ${danger ? 'text-destructive' : ''} ${collapsed ? 'justify-center' : ''}`}
+    >
+      <Icon icon={icon} className="w-6 h-6 shrink-0" />
+      {!collapsed && label}
+    </button>
+  );
+  const item = (section: Section) =>
+    row(ITEMS[section].label, ITEMS[section].icon, () => onSectionChange(section as S), activeSection === section);
 
   return (
-    <>
-      {/* Mobile Overlay */}
-      {isMobileOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={onMobileClose}
-        />
-      )}
-      
-      {/* Sidebar */}
-      <aside 
-        className={`
-          fixed lg:relative inset-y-0 left-0 z-50
-          bg-sidebar border-r border-border flex flex-col
-          transition-all duration-300 ease-in-out
-          ${collapsed ? 'w-20' : 'w-64'}
-          ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        `}
-      >
-        {/* Logo & Toggle */}
-        <div className={`flex items-center gap-3 ${collapsed ? ' py-4 md:py-6 justify-center' : 'p-6 justify-between'}`}>
-          <div 
-            className={`flexCenter gap-3 ${collapsed ? 'w-full ' : ''}`}
-          >
-            <img src={logo} alt="Blaut" className="w-9 h-9 flex-shrink-0 cursor-pointer" onClick={onToggleCollapse}/>
-            {!collapsed && <span className="text-xl font-semibold text-primary-text">Blaut</span>}
-          </div>
-          
-          {/* Close button for mobile */}
-          {isMobileOpen && (
-            <button
-              aria-label="Close menu"
-              onClick={onMobileClose}
-              className="lg:hidden w-11 h-11 flexCenter hover:bg-accent rounded-md transition-colors"
-            >
-              <Icon icon={Cancel01Icon} className="w-5 h-5 text-foreground" />
-            </button>
-          )}
-          
-          {/* Toggle button for desktop */}
-          {!isMobileOpen && (
-            <button
-              aria-label="Collapse menu"
-              onClick={onToggleCollapse}
-              className={`cursor-pointer p-1 hover:bg-accent rounded-md transition-colors ${collapsed ? 'hidden' : 'block'}`}
-            >
-              {!collapsed && (
-                <Icon icon={Layout2ColumnIcon} className="w-5 h-5 text-muted-foreground" />
-              )}
-            </button>
-          )}
-        </div>
+    <aside
+      className={`hidden lg:flex flex-col shrink-0 bg-sidebar border-r border-border pt-11.5 pb-10 pl-8.5 overflow-y-auto transition-[width] ${
+        collapsed ? 'w-26' : 'w-70'
+      }`}
+    >
+      <div className="flex items-center gap-3.5 pr-5.5 mb-9">
+        {!collapsed && (
+          <>
+            <img src={logo} alt="" className="w-12.5 h-12.5" />
+            <span className="flex-1 text-2xl">Blault</span>
+          </>
+        )}
+        <button
+          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
+          onClick={onToggleCollapse}
+          className="w-10 h-10 -mr-2 flexCenter rounded-lg hover:bg-primary/10 cursor-pointer"
+        >
+          <Icon icon={Layout2ColumnIcon} className="w-6 h-6" />
+        </button>
+      </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 p-4 pe-0 space-y-3">
-          {mainNavItems.map((item) => (
-            <SidebarItem
-              key={item.section}
-              icon={<Icon icon={item.icon} className="w-5 h-5" />}
-              label={item.label}
-              active={activeSection === item.section}
-              onClick={() => onSectionChange?.(item.section)}
-              collapsed={collapsed}
-            />
-          ))}
-        </nav>
+      <nav aria-label="App" className="flex-1 flex flex-col gap-4">
+        {(full ? MAIN : LIVE).map(item)}
+        {full && (
+          <>
+            <hr className="my-2 mr-8.5" />
+            {item('favorites')}
+            {item('trash')}
+          </>
+        )}
+      </nav>
 
-        {/* Bottom Actions */}
-        <div className="p-4 border-t border-border space-y-1">
-          {bottomNavItems.map((item) => (
-            <SidebarItem
-              key={item.section}
-              icon={<Icon icon={item.icon} className="w-5 h-5" />}
-              label={item.label}
-              danger={item.danger}
-              onClick={item.onClick || (() => onSectionChange?.(item.section))}
-              collapsed={collapsed}
-            />
-          ))}
-        </div>
-      </aside>
-    </>
+      <div className="flex flex-col gap-4 pt-8">
+        {full && item('settings')}
+        {row('Log out', Logout02Icon, onExit, false, true)}
+      </div>
+    </aside>
   );
 };
+
+/** Replaces the sidebar on phones and tablets. */
+export const BottomBar = <S extends Section>({ activeSection, onSectionChange, full }: NavProps<S> & { full?: boolean }) => (
+  <nav
+    aria-label="App"
+    className="lg:hidden shrink-0 flex justify-around bg-card border-t border-border rounded-t-xl pb-[env(safe-area-inset-bottom)]"
+  >
+    {(full ? MAIN : LIVE).map((section) => (
+      <button
+        key={section}
+        onClick={() => onSectionChange(section as S)}
+        aria-label={ITEMS[section].label}
+        aria-current={activeSection === section ? 'page' : undefined}
+        className={`h-18.5 w-14 flexCenter ${activeSection === section ? 'text-primary' : ''}`}
+      >
+        <Icon icon={ITEMS[section].icon} className="w-6 h-6" />
+      </button>
+    ))}
+  </nav>
+);

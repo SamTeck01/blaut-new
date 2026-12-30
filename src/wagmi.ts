@@ -3,7 +3,7 @@ import { injectedWallet } from '@rainbow-me/rainbowkit/wallets';
 import { createConfig, http } from 'wagmi';
 import { sepolia } from 'wagmi/chains';
 
-const appName = 'Blaut';
+const appName = 'Blault';
 const projectId = import.meta.env.VITE_WALLET_CONNECT_ID;
 
 // getDefaultConfig throws without a WalletConnect ID. Fall back to browser-extension wallets only.

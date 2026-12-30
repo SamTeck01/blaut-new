@@ -1,21 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { ArrowLeft01Icon } from '@hugeicons/core-free-icons';
+import art from '../assets/img/EmergencyAccessIllustration.svg';
 import { Header } from '../components/Header';
-import { EmergencySteps } from '../components/public/EmergencySteps';
+import { EmergencyBanner, EmergencySteps } from '../components/public/EmergencySteps';
 
 export const EmergencyAccessLearnPage: React.FC = () => (
   <>
-    <Header title="How emergency access works" />
-    <main className="px-4 py-6 sm:px-6 lg:px-10">
-      <Link to="/emergency" className="inline-flex items-center gap-2 min-h-11 text-sm hover:text-primary-text">
-        <Icon icon={ArrowLeft01Icon} className="w-4 h-4" />
+    <Header title="How It Works" />
+    <main className="px-4 py-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25">
+      <Link to="/emergency" className="inline-flex items-center min-h-11 mb-2 text-primary hover:underline">
         Back to Emergency Access
       </Link>
-      <p className="mt-4 mb-10 max-w-2xl leading-relaxed">
-        Add trusted contacts such as family, doctors or legal advisers. They only get the files you mark for emergencies.
-      </p>
+      <EmergencyBanner
+        title="Choose who can act when you can’t."
+        body="Add people you trust, like a family member, doctor or legal contact. They only get the files you mark for emergencies."
+        art={art}
+      />
+      <h2 className="text-xl mt-12 mb-10">How It Works</h2>
       <EmergencySteps />
     </main>
   </>

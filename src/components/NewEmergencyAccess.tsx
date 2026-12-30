@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useAccount } from 'wagmi';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FolderSecurityIcon, 
+import {
+  FolderSecurityIcon,
   Add01Icon,
   Delete02Icon,
-  UserMultiple02Icon,
+  ContactIcon,
+  Files01Icon,
+  FolderTransferIcon,
   File01Icon,
   Download01Icon,
   Clock01Icon,
@@ -22,6 +24,8 @@ import { getEmergencyFilesForResponder, grantEmergencyAccessToResponder } from '
 import { EmergencyFileManager } from './EmergencyFileManager';
 import { supabase } from '../lib/supabase';
 import { Header } from '../components/Header';
+import { EmergencyBanner } from './public/EmergencySteps';
+import trustedContactsArt from '../assets/img/trusted-contacts.svg';
 import EmergencyAccessIllustration from '../assets/img/EmergencyAccessIllustration.svg';
 import { AddTrustedContactModal } from './modals/AddTrustedContactModal';
 import { useFileManager } from '@/lib/hooks';
@@ -301,34 +305,17 @@ export const NewEmergencyAccess: React.FC = () => {
     <>
       <Header title="Emergency Access" />
  
-      <main className="px-4 py-6 sm:px-6 lg:px-10">
+      <main className="px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25 pt-2 lg:pt-11 pb-28 sm:pb-12">
         
-        {/* Hero Section */}
-        <div className="bg-card rounded-xl border border-border">
-          <div className="max-w-7xl mx-auto relative">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              <div className='p-6 sm:p-10'>
-                <h1 className="text-[24px] font-medium text-primary-text mb-4">
-                  Choose who can reach your files in an emergency
-                </h1>
-                <p className="text-foreground text-[14px] mb-6 max-w-[400px]">
-                  Add people you trust, then mark the files they should have.
-                </p>
-                <button 
-                  onClick={() => navigate('/emergency/learn')}
-                  className="text-primary hover:text-primary/90 font-medium flex items-center gap-2 cursor-pointer"
-                >
-                  See How It Works
-                  <span>→</span>
-                </button>
-              </div>
-              <div className=" absolute bottom-0 right-0 hidden xl:flex">
-                {/* Illustration placeholder */}
-                <img src={EmergencyAccessIllustration} alt="Emergency Access Illustration" className='h-48'/>
-              </div>
-            </div>
-          </div>
-        </div>
+        <EmergencyBanner
+          title="Be prepared for life’s what-ifs."
+          body="Blault ensures your vital files are always reachable. Add trusted responders who can securely access them when it matters most — no password needed."
+          art={EmergencyAccessIllustration}
+        >
+          <button onClick={() => navigate('/emergency/learn')} className="mt-3 min-h-11 text-primary font-medium hover:underline cursor-pointer">
+            See How It Works
+          </button>
+        </EmergencyBanner>
 
         {/* Main Content */}
         <div className="py-8">
@@ -344,7 +331,7 @@ export const NewEmergencyAccess: React.FC = () => {
                     : 'text-muted-foreground hover:text-primary/80'
                 }`}
               >
-                <Icon icon={UserMultiple02Icon} className="w-4 h-4" />
+                <Icon icon={ContactIcon} className="w-4 h-4" />
                 Trusted Contacts
               </button>
               <button
@@ -355,7 +342,7 @@ export const NewEmergencyAccess: React.FC = () => {
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon icon={File01Icon} className="w-4 h-4" />
+                <Icon icon={Files01Icon} className="w-4 h-4" />
                 Emergency Files
               </button>
               <button
@@ -366,7 +353,7 @@ export const NewEmergencyAccess: React.FC = () => {
                     : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <Icon icon={FolderSecurityIcon} className="w-4 h-4" />
+                <Icon icon={FolderTransferIcon} className="w-4 h-4" />
                 Shared with Me
               </button>
             </div>
@@ -376,13 +363,13 @@ export const NewEmergencyAccess: React.FC = () => {
                 className="flex items-center gap-2 px-4 min-h-11 bg-primary text-white rounded-lg hover:bg-primary/80 transition-colors cursor-pointer"
               >
                 <Icon icon={Add01Icon} className="w-4 h-4" />
-                Add contact
+                Trusted Contact
               </button>
             )}
           </div>
 
           {/* Tabs */}
-          <div className="bg-card rounded-lg border border-border mb-6">
+          <div className="bg-card rounded-xl border border-dashed border-border mb-6">
 
             {/* Tab Content */}
             <div className="p-4 sm:p-6">
@@ -415,11 +402,7 @@ export const NewEmergencyAccess: React.FC = () => {
                       {responders.length === 0 ? (
                         <>
                           {/* Empty State Illustration */}
-                          <div className="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-xl flex items-center justify-center">
-                            <div className="relative">
-                              <Icon icon={UserMultiple02Icon} className="w-8 h-8 text-primary" />
-                            </div>
-                          </div>
+                          <img src={trustedContactsArt} alt="" className="mx-auto w-48 h-48" />
                           <p className="text-foreground font-medium mb-2">
                             No trusted contacts yet
                           </p>

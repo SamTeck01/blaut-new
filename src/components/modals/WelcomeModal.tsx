@@ -39,8 +39,8 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ isOpen, onClose }) =
 
         {/* Logo */}
         <div className="flex items-center justify-center gap-3 mb-5">
-          <img src={logo} alt="Blaut" className="w-12 h-12" />
-          <span className="text-2xl font-semibold text-primary-text">Blaut</span>
+          <img src={logo} alt="Blault" className="w-12 h-12" />
+          <span className="text-2xl font-semibold text-primary-text">Blault</span>
         </div>
 
         {/* Title */}

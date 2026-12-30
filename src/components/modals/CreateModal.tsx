@@ -50,7 +50,7 @@ export const CreateModal: React.FC<CreateModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={handleClose}>
       <div
-        className="bg-card rounded-lg shadow-xl max-w-md w-full border border-border"
+        className="bg-popover rounded-xl shadow-xl max-w-150 w-full border border-border"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between p-6 border-b border-border">

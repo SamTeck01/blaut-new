@@ -1,10 +1,9 @@
+import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { Menu01Icon } from '@hugeicons/core-free-icons';
-import { HugeiconsIcon as Icon } from '@hugeicons/react';
-import { Sidebar } from './Sidebar';
+import { useDisconnect } from 'wagmi';
+import { BottomBar, Sidebar, type LiveSection } from './Sidebar';
 
-const SECTION_PATHS: Record<string, string> = {
+const SECTION_PATHS: Record<LiveSection, string> = {
   home: '/dashboard',
   vault: '/vault',
   shared: '/shared',
@@ -12,53 +11,29 @@ const SECTION_PATHS: Record<string, string> = {
 };
 
 export const Layout: React.FC = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { disconnect } = useDisconnect();
+  const [collapsed, setCollapsed] = useState(false);
 
-  const activeSection =
-    Object.keys(SECTION_PATHS).find((section) => location.pathname.startsWith(SECTION_PATHS[section])) ?? 'home';
-
-  // Close mobile menu when route changes
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
-
-  // Close mobile menu on window resize to desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const sections = Object.keys(SECTION_PATHS) as LiveSection[];
+  const activeSection = sections.find((section) => pathname.startsWith(SECTION_PATHS[section])) ?? 'home';
+  const openSection = (section: LiveSection) => navigate(SECTION_PATHS[section]);
 
   return (
-    <div className="flex h-dvh bg-background">
+    <div className="flex h-dvh bg-card lg:bg-background">
       <Sidebar
         activeSection={activeSection}
-        onSectionChange={(section) => navigate(SECTION_PATHS[section] ?? '/dashboard')}
-        collapsed={sidebarCollapsed && !mobileMenuOpen}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        isMobileOpen={mobileMenuOpen}
-        onMobileClose={() => setMobileMenuOpen(false)}
+        onSectionChange={openSection}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed(!collapsed)}
+        onExit={() => disconnect()}
       />
-
-      <div className="relative flex-1 min-w-0 flex flex-col min-h-0">
-        <button
-          onClick={() => setMobileMenuOpen(true)}
-          aria-label="Open menu"
-          className="lg:hidden absolute top-2 left-2 z-30 w-11 h-11 flexCenter rounded-lg hover:bg-accent transition-colors"
-        >
-          <Icon icon={Menu01Icon} className="w-6 h-6 text-foreground" />
-        </button>
-
-        <div className="flex-1 bg-background overflow-y-auto">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-h-0 overflow-y-auto">
           <Outlet />
         </div>
+        <BottomBar activeSection={activeSection} onSectionChange={openSection} />
       </div>
     </div>
   );

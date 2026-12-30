@@ -14,7 +14,7 @@ export const HowItWorksPage: React.FC = () => (
   <PublicLayout>
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-14">
       <section>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-primary-text">How Blaut works</h1>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-primary-text">How Blault works</h1>
         <p className="mt-4 text-base leading-relaxed max-w-2xl">
           What happens when you add a file, and how emergency access is set up.
         </p>
@@ -43,7 +43,7 @@ export const HowItWorksPage: React.FC = () => (
       <section className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <h2 className="text-xl font-semibold text-primary-text">Where the project is today</h2>
         <p className="mt-2 text-sm leading-relaxed">
-          Blaut is a prototype, and parts of it, including opening files other people share with you, are still being built. Its{' '}
+          Blault is a prototype, and parts of it, including opening files other people share with you, are still being built. Its{' '}
           <a href={CONTRACT_URL} target="_blank" rel="noreferrer" className="text-primary underline">
             smart contract
           </a>{' '}

@@ -2,22 +2,18 @@ import React, { useState } from 'react';
 import { useAccount } from 'wagmi';
 import { useFileManager } from '../lib/hooks';
 import { useFolderManager } from '../lib/hooks/useFolderManager';
-import { 
-  File01Icon,
-  Folder01Icon,
-  GridIcon,
-  ListViewIcon,
-  Download01Icon,
+import {
+  FileEmpty02Icon,
+  Folder02Icon,
+  FolderTransferIcon,
   Loading03Icon,
   AlertCircleIcon,
-  MoreVerticalIcon,
   Share08Icon,
-  UserMultiple02Icon,
-  ArrowDown01Icon
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon } from '@hugeicons/react';
 import { Header } from './Header';
 import { ShareModal, FileActionsDropdown, RenameModal } from './modals';
+import { COLUMNS, FileList, FolderCard, SectionTitle, StatTile, ViewToggle, fileTypeLabel, type FileRow, type ViewMode } from './ui/vault';
 
 // Utility function
 const formatFileSize = (bytes: number): string => {
@@ -33,7 +29,7 @@ export const SharedWithMe: React.FC = () => {
   const { files, isLoading, error, refreshFiles, downloadFile, deleteFile, renameFile, downloadState } = useFileManager();
   const folderManager = useFolderManager();
   const [search, setSearch] = useState('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [showShareModal, setShowShareModal] = useState(false);
   const [showFileActionsModal, setShowFileActionsModal] = useState(false);
   const [selectedFileForActions, setSelectedFileForActions] = useState<any>(null);
@@ -131,6 +127,18 @@ export const SharedWithMe: React.FC = () => {
     }
   };
 
+  const toRow = (file: any): FileRow => ({
+    id: file.id,
+    name: file.file_name,
+    owner: file.access_type === 'shared' ? `${file.uploader_address?.slice(0, 6)}…` : 'Me',
+    date: file.created_at ? new Date(file.created_at).toLocaleDateString() : '',
+    type: fileTypeLabel(file.file_name ?? ''),
+    size: formatFileSize(file.file_size || 0),
+    bytes: file.file_size || 0,
+    time: new Date(file.created_at).getTime(),
+    onMenu: (event) => handleOpenFileActions(event, file),
+  });
+
   // Show wallet connection prompt if not connected
   if (!address) {
     return (
@@ -156,32 +164,11 @@ export const SharedWithMe: React.FC = () => {
     <>
       <Header title="Shared with Me" search={search} onSearchChange={setSearch} />
 
-      <main className="px-4 py-6 sm:px-6 lg:px-10">
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
-            <div>
-              <p className="text-2xl font-semibold text-primary-text">{totalSharedFiles}</p>
-              <p className="text-xs text-muted-foreground mt-1">Shared Files</p>
-            </div>
-            <Icon icon={File01Icon} className="w-6 h-6 text-muted-foreground" />
-          </div>
-
-          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
-            <div>
-              <p className="text-2xl font-semibold text-primary-text">{totalSharedFolders}</p>
-              <p className="text-xs text-muted-foreground mt-1">Shared Folders</p>
-            </div>
-            <Icon icon={Folder01Icon} className="w-6 h-6 text-muted-foreground" />
-          </div>
-
-          <div className="flex items-center gap-2 px-4 py-3 justify-between rounded-xl border border-border bg-card">
-            <div>
-              <p className="text-2xl font-semibold text-primary-text">{totalSharedFiles + totalSharedFolders}</p>
-              <p className="text-xs text-muted-foreground mt-1">Total Shared</p>
-            </div>
-            <Icon icon={UserMultiple02Icon} className="w-6 h-6 text-muted-foreground" />
-          </div>
+      <main className="px-4 sm:px-6 lg:px-10 xl:px-16 2xl:px-25 pt-2 lg:pt-11 pb-28 sm:pb-12">
+        <div className="hidden sm:grid grid-cols-3 gap-3 xl:gap-6 mb-15">
+          <StatTile value={totalSharedFiles} label="Shared Files" icon={FileEmpty02Icon} />
+          <StatTile value={totalSharedFolders} label="Shared Folders" icon={Folder02Icon} />
+          <StatTile value={totalSharedFiles + totalSharedFolders} label="Total Shared" icon={FolderTransferIcon} />
         </div>
 
         {/* Error Messages */}
@@ -218,40 +205,16 @@ export const SharedWithMe: React.FC = () => {
         {/* Shared Folders Section */}
         {sharedFolders.length > 0 && (
           <section className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
-              <h2 className="text-base font-medium text-foreground">Shared Folders</h2>
-            </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <SectionTitle>Shared folders</SectionTitle>
+            <div className="mt-3 grid grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-3">
               {sharedFolders.map((folder) => (
-                <div 
+                <FolderCard
                   key={folder.id}
-                  onClick={() => handleFolderClick(folder)}
-                  className="bg-card border border-border rounded-xl p-4 hover:bg-accent/30 transition-all cursor-pointer group"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <Icon icon={Folder01Icon} className="w-10 h-10 text-green-500" />
-                    <button 
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openShareModal('folder', folder.id, folder.name);
-                      }}
-                      className="lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity"
-                    >
-                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
-                    </button>
-                  </div>
-                  <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={folder.name}>
-                    {folder.name}
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Shared • {new Date(folder.created_at).toLocaleDateString()}
-                  </p>
-                  <span className="inline-block bg-green-500/10 text-green-600 text-xs px-2 py-0.5 rounded mt-2">
-                    Shared with you
-                  </span>
-                </div>
+                  name={folder.name}
+                  note={`Shared ${new Date(folder.created_at).toLocaleDateString()}`}
+                  onOpen={() => handleFolderClick(folder)}
+                  onMenu={() => openShareModal('folder', folder.id, folder.name)}
+                />
               ))}
             </div>
           </section>
@@ -260,28 +223,8 @@ export const SharedWithMe: React.FC = () => {
         {/* Shared Files Section */}
         <section>
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Icon icon={ArrowDown01Icon} className="w-5 h-5 text-muted-foreground" />
-              <h2 className="text-base font-medium text-foreground">Shared Files</h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === 'list' ? 'bg-accent' : 'hover:bg-accent/50'
-                }`}
-              >
-                <Icon icon={ListViewIcon} className="w-4 h-4 text-foreground" />
-              </button>
-              <button
-                onClick={() => setViewMode('grid')}
-                className={`p-2 rounded-lg transition-colors ${
-                  viewMode === 'grid' ? 'bg-accent' : 'hover:bg-accent/50'
-                }`}
-              >
-                <Icon icon={GridIcon} className="w-4 h-4 text-foreground" />
-              </button>
-            </div>
+            <SectionTitle>Shared files</SectionTitle>
+            <ViewToggle value={viewMode} onChange={setViewMode} />
           </div>
 
           {isLoading ? (
@@ -296,115 +239,8 @@ export const SharedWithMe: React.FC = () => {
                 Files and folders shared with you will appear here.
               </p>
             </div>
-          ) : viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {sharedFiles.map((file: any) => (
-                <div
-                  key={file.id}
-                  className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group relative"
-                >
-                  {/* File Preview */}
-                  <div className="bg-accent/30 rounded-lg h-32 mb-3 flex items-center justify-center">
-                    <Icon icon={File01Icon} className="w-12 h-12 text-primary" />
-                  </div>
-
-                  {/* File Info */}
-                  <div className="mb-3">
-                    <h3 className="font-medium text-foreground text-sm mb-1 truncate" title={file.file_name}>
-                      {file.file_name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {file.file_type} • {formatFileSize(file.file_size)}
-                    </p>
-                    <span className="inline-block bg-primary/10 text-primary text-xs px-2 py-0.5 rounded mt-1">
-                      Shared with you
-                    </span>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 lg:focus-visible:opacity-100 transition-opacity">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDownload(file);
-                      }}
-                      disabled={downloadState.isDownloading}
-                      className="flex-1 bg-primary hover:bg-primary/90 text-white px-3 py-1.5 rounded-lg text-xs disabled:opacity-50 flex items-center justify-center gap-1"
-                    >
-                      <Icon icon={Download01Icon} className="w-3 h-3" />
-                      Download
-                    </button>
-                    <button
-                      onClick={(e) => handleOpenFileActions(e, file)}
-                      className="p-1.5 hover:bg-accent rounded-lg transition-colors"
-                    >
-                      <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
           ) : (
-            <div className="space-y-2">
-              {sharedFiles.map((file: any) => (
-                <div
-                  key={file.id}
-                  className="border border-border rounded-xl p-4 hover:bg-accent/30 transition-colors bg-card"
-                >
-                  <div className="flex flex-wrap justify-between items-center gap-3">
-                    <div className="flex items-center gap-3 flex-1 min-w-48">
-                      <div className="bg-accent/30 rounded-lg p-2">
-                        <Icon icon={File01Icon} className="w-6 h-6 text-primary" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-foreground text-sm truncate">
-                          {file.file_name}
-                        </h4>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          <span>{formatFileSize(file.file_size)}</span>
-                          <span className="mx-2">•</span>
-                          <span>{file.file_type}</span>
-                          <span className="mx-2">•</span>
-                          <span>
-                            {new Date(file.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <span className="inline-block bg-primary/10 text-primary text-xs px-2 py-0.5 rounded mt-1">
-                          Shared with you
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => handleDownload(file)}
-                        disabled={downloadState.isDownloading}
-                        className="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-xs disabled:opacity-50 flex items-center gap-2"
-                      >
-                        {downloadState.isDownloading ? (
-                          <>
-                            <Icon icon={Loading03Icon} className="w-3 h-3 animate-spin" />
-                            Downloading...
-                          </>
-                        ) : (
-                          <>
-                            <Icon icon={Download01Icon} className="w-3 h-3" />
-                            Download
-                          </>
-                        )}
-                      </button>
-                      
-                      <button
-                        onClick={(e) => handleOpenFileActions(e, file)}
-                        className="p-2 hover:bg-accent rounded-lg transition-colors"
-                      >
-                        <Icon icon={MoreVerticalIcon} className="w-4 h-4 text-muted-foreground" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <FileList view={viewMode} rows={sharedFiles.map(toRow)} columns={COLUMNS.shared} />
           )}
         </section>
       </main>

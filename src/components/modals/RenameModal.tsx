@@ -99,7 +99,7 @@ export const RenameModal: React.FC<RenameModalProps> = ({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
-        className="bg-card rounded-lg shadow-xl max-w-md w-full border border-border"
+        className="bg-popover rounded-xl shadow-xl max-w-150 w-full border border-border"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
