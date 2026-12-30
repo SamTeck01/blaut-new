@@ -36,9 +36,9 @@ export const ThemeToggle: React.FC = () => {
 
 export const TopBar = forwardRef<HTMLButtonElement, TopBarProps>(
   ({ title, hideTitleOnPhone, search = '', onSearchChange, avatar, initials, onAccount, children }, accountRef) => (
-    <header className="sticky top-0 z-20 bg-card lg:bg-background px-4 sm:px-6 lg:px-10 2xl:px-25 pt-5 lg:pt-6 tall:lg:pt-13 pb-4 flex flex-wrap items-center gap-4 lg:gap-x-8">
+    <header className="sticky top-0 z-20 bg-card lg:bg-background px-4 sm:px-6 lg:px-10 2xl:px-16 pt-5 lg:pt-6 tall:lg:pt-8 pb-4 flex flex-wrap items-center gap-4 lg:gap-x-8">
       <h1
-        className={`order-last lg:order-first w-full lg:w-auto lg:max-w-[40%] truncate text-xl lg:text-2xl font-medium ${
+        className={`order-last lg:order-first w-full lg:w-auto lg:max-w-[40%] truncate text-xl font-medium ${
           hideTitleOnPhone ? 'max-lg:sr-only' : ''
         }`}
       >

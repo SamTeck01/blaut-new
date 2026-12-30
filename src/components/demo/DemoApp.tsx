@@ -397,7 +397,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
               }}
             />
 
-            <main className="px-4 sm:px-6 lg:px-10 2xl:px-25 pt-1 lg:pt-5 tall:pt-11 pb-28 sm:pb-14 space-y-8 tall:lg:space-y-15">
+            <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-1 lg:pt-5 tall:pt-7 pb-28 sm:pb-14 space-y-8 tall:lg:space-y-10">
               <p role="status" className={notice ? 'text-sm text-primary-text break-words lg:-mt-8 lg:mb-6' : 'sr-only'}>
                 {notice}
               </p>

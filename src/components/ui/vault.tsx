@@ -53,20 +53,20 @@ export const TypeIcon: React.FC<{ name: string; folder?: boolean; className?: st
 export const ActionTile: React.FC<{ kind: 'upload' | 'create'; label: string; onClick: () => void }> = ({ kind, label, onClick }) => (
   <button
     onClick={onClick}
-    className={`h-25 min-w-0 px-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 font-medium cursor-pointer transition-colors ${
+    className={`h-20 min-w-0 px-4 rounded-xl flex flex-col items-center justify-center gap-1.5 font-medium cursor-pointer transition-colors ${
       kind === 'upload' ? 'bg-primary text-white hover:bg-primary/90' : 'bg-primary/10 text-primary hover:bg-primary/20'
     }`}
   >
-    <Icon icon={kind === 'upload' ? Upload01Icon : Add01Icon} className="w-8 h-8 shrink-0" />
+    <Icon icon={kind === 'upload' ? Upload01Icon : Add01Icon} className="w-6 h-6 shrink-0" />
     <span className="max-w-full truncate">{label}</span>
   </button>
 );
 
 export const StatTile: React.FC<{ value: number; label: string; icon: IconSvgElement }> = ({ value, label, icon }) => (
-  <div className="h-25 px-4 rounded-2xl border border-dashed border-border flex items-center justify-between gap-2">
+  <div className="h-20 px-4 rounded-xl border border-dashed border-border flex items-center justify-between gap-2">
     <div className="min-w-0">
-      <p className="text-2xl leading-9 text-primary-text">{value}</p>
-      <p className="mt-1 text-sm leading-4.5">{label}</p>
+      <p className="text-xl leading-7 text-primary-text">{value}</p>
+      <p className="text-sm leading-4.5">{label}</p>
     </div>
     <Icon icon={icon} className="w-6 h-6 shrink-0" />
   </div>
@@ -93,7 +93,7 @@ export const ViewToggle: React.FC<{ value: ViewMode; onChange: (mode: ViewMode) 
 );
 
 export const SectionTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="flex items-center gap-3 min-w-0 text-base max-lg:text-primary-text lg:text-xl">
+  <h2 className="flex items-center gap-3 min-w-0 text-base max-lg:text-primary-text lg:text-lg">
     <Icon icon={ArrowDown01Icon} className="hidden lg:block w-6 h-6 shrink-0" />
     <span className="truncate">{children}</span>
   </h2>
@@ -118,13 +118,13 @@ export const FolderCard: React.FC<{
   onOpen: () => void;
   onMenu?: (event: React.MouseEvent) => void;
 }> = ({ name, note, onOpen, onMenu }) => (
-  <div className="relative mt-3.5 h-19.5 bg-card rounded-xl rounded-tl-none flex items-center gap-1 pr-4">
+  <div className="relative mt-3.5 h-16 bg-card rounded-xl rounded-tl-none flex items-center gap-1 pr-4">
     <span
       aria-hidden
       className="absolute bottom-full left-0 h-3.5 w-17 bg-card rounded-tl-xl [clip-path:polygon(0_0,68%_0,100%_100%,0_100%)]"
     />
     <button onClick={onOpen} className="flex-1 min-w-0 flex items-center gap-3 2xl:gap-5 pl-4 2xl:pl-6 text-left cursor-pointer">
-      <TypeIcon name={name} folder className="w-8 h-8" />
+      <TypeIcon name={name} folder className="w-7 h-7" />
       <span className="min-w-0">
         <span className="block truncate text-primary-text">{name}</span>
         <span className="block truncate text-xs">{note}</span>
@@ -237,9 +237,9 @@ const FileGrid: React.FC<{ rows: FileRow[] }> = ({ rows }) => (
     {rows.map((row) => (
       <li key={row.id} className="min-w-0">
         <div className="bg-background lg:bg-card rounded-xl rounded-bl-none p-2.5 lg:p-4 pb-0! relative">
-          <div className="h-21 lg:h-37 relative rounded-[5px] bg-card lg:bg-background flexCenter">
+          <div className="h-21 lg:h-28 relative rounded-[5px] bg-card lg:bg-background flexCenter">
             {row.favorite && <Heart className="absolute top-2 right-2" />}
-            <TypeIcon name={row.name} folder={row.folder} className="w-9 h-9 lg:w-14 lg:h-14" />
+            <TypeIcon name={row.name} folder={row.folder} className="w-9 h-9 lg:w-11 lg:h-11" />
           </div>
           <div className="flex items-center gap-1.5 text-sm lg:text-base text-primary-text min-h-11 lg:min-h-13">
             <span className="flex-1 min-w-0 flex items-center gap-1.5">
@@ -277,7 +277,7 @@ export const FileList: React.FC<{ rows: FileRow[]; view: ViewMode; columns?: Col
 
   return (
     <div role="table" style={template} className="-mx-4 sm:-mx-6 lg:mx-0 lg:rounded-xl lg:bg-card overflow-hidden">
-      <div role="row" className={`${line} hidden md:grid text-sm 2xl:text-base ${selection ? 'min-h-15 font-medium' : 'min-h-17 font-semibold'}`}>
+      <div role="row" className={`${line} hidden md:grid text-sm min-h-12 font-medium`}>
         <span role="columnheader" className="flex items-center gap-8">
           {selection && <Check label="Select all" checked={all} onChange={() => selection.onChange(all ? [] : rows.map((r) => r.id))} />}
           Name
@@ -295,7 +295,7 @@ export const FileList: React.FC<{ rows: FileRow[]; view: ViewMode; columns?: Col
           <div
             role="row"
             key={row.id}
-            className={`${line} last:border-0 min-h-18 lg:min-h-21 text-sm text-primary-text ${selected ? 'bg-primary/10' : ''}`}
+            className={`${line} last:border-0 min-h-16 lg:min-h-14 text-sm text-primary-text ${selected ? 'bg-primary/10' : ''}`}
           >
             <div role="cell" className="flex items-center gap-3 lg:gap-2.5 min-w-0">
               {selection && (

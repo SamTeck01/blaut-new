@@ -164,8 +164,8 @@ export const SharedWithMe: React.FC = () => {
     <>
       <Header title="Shared with Me" search={search} onSearchChange={setSearch} />
 
-      <main className="px-4 sm:px-6 lg:px-10 2xl:px-25 pt-2 lg:pt-5 tall:pt-11 pb-28 sm:pb-12">
-        <div className="hidden sm:grid grid-cols-3 gap-3 2xl:gap-6 mb-8 tall:mb-15">
+      <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-2 lg:pt-5 tall:pt-7 pb-28 sm:pb-12">
+        <div className="hidden sm:grid grid-cols-3 gap-3 2xl:gap-6 mb-8 tall:mb-10">
           <StatTile value={totalSharedFiles} label="Shared Files" icon={FileEmpty02Icon} />
           <StatTile value={totalSharedFolders} label="Shared Folders" icon={Folder02Icon} />
           <StatTile value={totalSharedFiles + totalSharedFolders} label="Total Shared" icon={FolderTransferIcon} />

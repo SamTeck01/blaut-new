@@ -77,22 +77,22 @@ const facts = [
   ['Permissions on a public record', 'File ownership and changes to access are written to a smart contract, so they can be checked later.'],
 ];
 
-const heading = 'text-3xl sm:text-4xl font-semibold text-primary-text text-balance';
-const wrap = 'max-w-6xl mx-auto px-4 sm:px-6';
+const heading = 'text-2xl sm:text-3xl font-semibold text-primary-text text-balance';
+const wrap = 'max-w-5xl mx-auto px-4 sm:px-6';
 
 export const LandingPage: React.FC = () => {
   const { theme } = useTheme();
   const noop = () => {};
   return (
     <PublicLayout>
-      <section className="brand-gradient px-4 sm:px-6 pt-14 sm:pt-24 text-center overflow-hidden">
-        <h1 className="max-w-4xl mx-auto text-4xl sm:text-6xl font-semibold tracking-tight text-primary-text leading-[1.12] text-balance">
+      <section className="brand-gradient px-4 sm:px-6 pt-12 sm:pt-16 text-center overflow-hidden">
+        <h1 className="max-w-4xl mx-auto text-[2rem] sm:text-5xl font-semibold tracking-tight text-primary-text leading-[1.12] text-balance">
           Private file storage, with a plan for emergencies
         </h1>
-        <p className="mt-6 mx-auto text-base sm:text-lg max-w-xl">
+        <p className="mt-4 mx-auto text-base max-w-xl">
           Keep important documents encrypted, and choose who should be able to reach them if something happens to you.
         </p>
-        <div className="mt-9 flex flex-col sm:flex-row justify-center gap-3">
+        <div className="mt-7 flex flex-col sm:flex-row justify-center gap-3">
           <Link to="/demo" className={buttonPrimary}>
             Try the demo
           </Link>
@@ -101,12 +101,12 @@ export const LandingPage: React.FC = () => {
           </Link>
         </div>
         <p className="mt-4 text-sm">The demo needs no wallet and no account.</p>
-        <div className="mt-12 sm:mt-16 max-w-6xl mx-auto pb-12 sm:pb-20">
+        <div className="mt-10 sm:mt-12 max-w-5xl mx-auto pb-12 sm:pb-20">
           <AppPreview />
         </div>
       </section>
 
-      <section className={`${wrap} py-16 sm:py-28`}>
+      <section className={`${wrap} py-14 sm:py-20`}>
         <h2 className={`${heading} max-w-2xl`}>One vault for the papers that matter</h2>
         <div className="mt-10 grid gap-4 lg:gap-6 lg:grid-cols-5">
           <Feature className="lg:col-span-3" title="Everything in its folder" body="Keep documents, photos, videos and slides together, then find them by name, type or date.">
@@ -143,13 +143,13 @@ export const LandingPage: React.FC = () => {
       </section>
 
       <section className="bg-card">
-        <div className={`${wrap} py-16 sm:py-28 [&_.bg-card]:bg-background`}>
+        <div className={`${wrap} py-14 sm:py-20 [&_.bg-card]:bg-background`}>
           <h2 className={`${heading} text-center mb-14`}>Choose who can act when you can’t</h2>
           <EmergencySteps />
         </div>
       </section>
 
-      <section className={`${wrap} py-16 sm:py-28`}>
+      <section className={`${wrap} py-14 sm:py-20`}>
         <h2 className={heading}>How your files are protected</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-6">
           {facts.map(([title, body]) => (
@@ -161,11 +161,11 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="brand-gradient px-4 sm:px-6 py-16 sm:py-24">
-        <div className="max-w-150 mx-auto rounded-3xl bg-card px-6 py-12 sm:px-12 text-center">
-          <h2 className="text-3xl font-semibold text-primary-text">See it for yourself</h2>
+      <section className="brand-gradient px-4 sm:px-6 py-14 sm:py-20">
+        <div className="max-w-130 mx-auto rounded-3xl bg-card px-6 py-9 sm:px-12 text-center">
+          <h2 className="text-2xl font-semibold text-primary-text">See it for yourself</h2>
           <p className="mt-3">Upload, share and set up emergency access with sample files.</p>
-          <img src={theme === 'dark' ? darkConnect : lightConnect} alt="" className="mx-auto my-8 h-40 sm:h-48 max-w-full" />
+          <img src={theme === 'dark' ? darkConnect : lightConnect} alt="" className="mx-auto my-6 h-36 sm:h-40 max-w-full" />
           <Link to="/demo" className={`${buttonPrimary} w-full`}>
             Try the demo
           </Link>

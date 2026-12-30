@@ -305,7 +305,7 @@ export const NewEmergencyAccess: React.FC = () => {
     <>
       <Header title="Emergency Access" />
  
-      <main className="px-4 sm:px-6 lg:px-10 2xl:px-25 pt-2 lg:pt-5 tall:pt-11 pb-28 sm:pb-12">
+      <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-2 lg:pt-5 tall:pt-7 pb-28 sm:pb-12">
         
         <EmergencyBanner
           title="Be prepared for life’s what-ifs."

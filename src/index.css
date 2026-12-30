@@ -131,6 +131,15 @@
 }
 
 
+/* The design is drawn for a 1728px screen. Scale everything down together on laptops, but keep small text readable. */
+@media (min-width: 1024px) and (max-width: 1535px) {
+  :root {
+    font-size: 87.5%;
+    --text-sm: 0.93rem;
+    --text-xs: 0.83rem;
+  }
+}
+
 body {
   font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
   background-color: var(--background);

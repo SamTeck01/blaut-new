@@ -62,7 +62,7 @@ export const Sidebar = <S extends Section>({
         active ? 'bg-primary/10 text-primary border-primary' : 'border-transparent hover:bg-primary/5'
       } ${danger ? 'text-destructive' : ''} ${collapsed ? 'justify-center' : ''}`}
     >
-      <Icon icon={icon} className="w-6 h-6 shrink-0" />
+      <Icon icon={icon} className="w-5 h-5 shrink-0" />
       {!collapsed && label}
     </button>
   );
@@ -71,15 +71,15 @@ export const Sidebar = <S extends Section>({
 
   return (
     <aside
-      className={`hidden lg:flex flex-col shrink-0 bg-sidebar border-r border-border pt-6 pb-4 pl-5 tall:pt-11.5 tall:pb-10 2xl:pl-8.5 overflow-y-auto transition-[width] ${
-        collapsed ? 'w-26' : 'w-62 2xl:w-70'
+      className={`hidden lg:flex flex-col shrink-0 bg-sidebar border-r border-border pt-6 pb-4 pl-5 tall:pt-7 tall:pb-6 2xl:pl-8.5 overflow-y-auto transition-[width] ${
+        collapsed ? 'w-26' : 'w-60 2xl:w-66'
       }`}
     >
       <div className="flex items-center gap-3.5 pr-5.5 mb-4 tall:mb-9">
         {!collapsed && (
           <>
-            <img src={logo} alt="" className="w-12.5 h-12.5" />
-            <span className="flex-1 text-2xl">Blault</span>
+            <img src={logo} alt="" className="w-10 h-10" />
+            <span className="flex-1 text-xl">Blault</span>
           </>
         )}
         <button
@@ -91,7 +91,7 @@ export const Sidebar = <S extends Section>({
         </button>
       </div>
 
-      <nav aria-label="App" className="flex-1 flex flex-col gap-0.5 tall:gap-4">
+      <nav aria-label="App" className="flex-1 flex flex-col gap-0.5 tall:gap-1.5">
         {(full ? MAIN : LIVE).map(item)}
         {full && (
           <>
@@ -102,7 +102,7 @@ export const Sidebar = <S extends Section>({
         )}
       </nav>
 
-      <div className="flex flex-col gap-0.5 tall:gap-4 pt-2 tall:pt-8">
+      <div className="flex flex-col gap-0.5 tall:gap-1.5 pt-2 tall:pt-8">
         {full && item('settings')}
         {row('Log out', Logout02Icon, onExit, false, true)}
       </div>
