@@ -65,7 +65,8 @@ export const SpaceBoard: React.FC<{
   onDelete: () => void;
   onNewColumn: () => void;
   onUpload: (column: string) => void;
-}> = ({ space, onBack, onShare, onDelete, onNewColumn, onUpload }) => (
+  onOpenFile: (name: string) => void;
+}> = ({ space, onBack, onShare, onDelete, onNewColumn, onUpload, onOpenFile }) => (
   <>
     <section className="bg-background lg:bg-card rounded-xl overflow-hidden flex items-center gap-6 px-6 lg:px-7.5 py-7">
       <img src={cover} alt="" className="hidden sm:block w-37.5 h-37.5 shrink-0" />
@@ -115,14 +116,18 @@ export const SpaceBoard: React.FC<{
               )}
             </h3>
             {column.files.map((name, i) => (
-              <div key={name + i} className="rounded-lg bg-card lg:bg-background p-4 text-sm text-primary-text">
+              <button
+                key={name + i}
+                onClick={() => onOpenFile(name)}
+                className="block w-full rounded-lg bg-card lg:bg-background p-4 text-left text-sm text-primary-text cursor-pointer hover:bg-primary/10"
+              >
                 <TypeIcon name={name} />
-                <p className="mt-3 truncate">{name}</p>
-                <p className="mt-4 pt-4 border-t border-border flex items-center gap-2 text-xs text-foreground">
+                <span className="block mt-3 truncate">{name}</span>
+                <span className="mt-4 pt-4 border-t border-border flex items-center gap-2 text-xs text-foreground">
                   <img src={ACCOUNT.avatar} alt="" className="w-4 h-4 rounded-full" />
                   {ACCOUNT.name}
-                </p>
-              </div>
+                </span>
+              </button>
             ))}
             <button onClick={() => onUpload(column.name)} aria-label={`Upload to ${column.name}`} className={`${tint} w-full`}>
               <Icon icon={Upload01Icon} className="w-5 h-5" />

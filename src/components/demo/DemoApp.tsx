@@ -21,7 +21,7 @@ import {
   Video02Icon,
 } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon as Icon, type IconSvgElement } from '@hugeicons/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import emergencyArt from '../../assets/img/EmergencyAccessIllustration.svg';
 import trashArt from '../../assets/img/trash.svg';
@@ -47,9 +47,21 @@ import {
 import { DemoSettings, tabClass } from './DemoSettings';
 import { SpaceBoard, SpaceList } from './DemoSpaces';
 import { ACCOUNT, demoContacts, demoItems, demoSpaces, toRow, type DemoItem } from './data';
+import { FileViewer } from './FileViewer';
+import { SAMPLES, download as saveFile } from './samples';
 import { ActionMenu, Notifications, ProfileMenu, type Action } from './panels';
 
-/** The whole app with made-up data. Nothing here touches storage, a wallet or the blockchain. */
+/** The whole app with made-up data. Nothing here touches a server, a wallet or the blockchain. */
+
+const STORE = 'blault-demo';
+/** What the visitor changed earlier in this tab, if anything. */
+const restore = (): { items: DemoItem[]; contacts: typeof demoContacts; spaces: typeof demoSpaces } | null => {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORE) ?? 'null');
+  } catch {
+    return null;
+  }
+};
 
 const TITLES: Record<Section, string> = {
   home: 'Home',
@@ -71,11 +83,16 @@ interface Prompt {
   label: string;
   value?: string;
   action: string;
-  onSubmit: (text: string) => void;
+  /** A second box that may be left empty. */
+  extra?: string;
+  /** Quick answers to pick from. */
+  suggestions?: string[];
+  onSubmit: (text: string, extra: string) => void;
 }
 
 const PromptDialog: React.FC<{ prompt: Prompt; onClose: () => void }> = ({ prompt, onClose }) => {
   const [text, setText] = useState(prompt.value ?? '');
+  const [extra, setExtra] = useState('');
   return (
     <Dialog
       title={prompt.title}
@@ -84,7 +101,7 @@ const PromptDialog: React.FC<{ prompt: Prompt; onClose: () => void }> = ({ promp
       disabled={!text.trim()}
       onClose={onClose}
       onAction={() => {
-        prompt.onSubmit(text.trim());
+        prompt.onSubmit(text.trim(), extra.trim());
         onClose();
       }}
     >
@@ -98,6 +115,30 @@ const PromptDialog: React.FC<{ prompt: Prompt; onClose: () => void }> = ({ promp
         onChange={(event) => setText(event.target.value)}
         className={fieldClass}
       />
+      {prompt.extra && (
+        <input
+          aria-label={prompt.extra}
+          placeholder={prompt.extra}
+          value={extra}
+          onChange={(event) => setExtra(event.target.value)}
+          className={`${fieldClass} mt-3`}
+        />
+      )}
+      {!!prompt.suggestions?.length && (
+        <div className="mt-4 flex flex-wrap gap-2">
+          {prompt.suggestions.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={text === name}
+              onClick={() => setText(name)}
+              className={`min-h-9 px-4 rounded-full border text-sm cursor-pointer ${text === name ? 'border-primary text-primary bg-primary/10' : 'border-border text-primary-text hover:bg-primary/5'}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
     </Dialog>
   );
 };
@@ -155,11 +196,17 @@ const Empty: React.FC<{ art?: string; title: string; children?: React.ReactNode 
   </div>
 );
 
-export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' }) => {
+export const DemoApp: React.FC<{ className?: string; /** A still picture of the app: always the original samples. */ preview?: boolean }> = ({
+  className = 'h-dvh',
+  preview,
+}) => {
+  const [saved] = useState(() => (preview ? null : restore()));
   const navigate = useNavigate();
   const picker = useRef<HTMLInputElement>(null);
   /** What to do with the file chosen in the file picker. */
-  const onPicked = useRef<(file: File) => void>(() => {});
+  const onPicked = useRef<(files: File[]) => void>(() => {});
+  /** Files added to a space, by name. */
+  const spaceFiles = useRef(new Map<string, File>());
   const [section, setSection] = useState<Section>('home');
   const [folder, setFolder] = useState<string | null>(null);
   const [spaceId, setSpaceId] = useState<string | null>(null);
@@ -167,16 +214,39 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
   const [collapsed, setCollapsed] = useState(false);
   const [view, setView] = useState<ViewMode>('list');
   const [search, setSearch] = useState('');
-  const [items, setItems] = useState(demoItems);
-  const [contacts, setContacts] = useState(demoContacts);
-  const [spaces, setSpaces] = useState(demoSpaces);
+  const [items, setItems] = useState(saved?.items ?? demoItems);
+  const [contacts, setContacts] = useState(saved?.contacts ?? demoContacts);
+  const [spaces, setSpaces] = useState(saved?.spaces ?? demoSpaces);
   const [selected, setSelected] = useState<string[]>([]);
   const [prompt, setPrompt] = useState<Prompt | null>(null);
   const [dialog, setDialog] = useState<{ kind: 'move' | 'info'; item: DemoItem } | { kind: 'emergency' } | null>(null);
   const [panel, setPanel] = useState<'account' | 'notifications' | null>(null);
   const [menu, setMenu] = useState<{ item: DemoItem; top: number; left: number } | null>(null);
   const [allRead, setAllRead] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
+  const [adding, setAdding] = useState<{ text: string; done: number } | null>(null);
+  const [opened, setOpened] = useState<{ name: string; details: string; sample?: string; file?: File } | null>(null);
+  const setNotice = (text: string, undo?: () => void) => setToast(text ? { text, undo } : null);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 6000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  useEffect(() => {
+    if (preview) return;
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify({ items: items.map((item) => ({ ...item, file: undefined })), contacts, spaces }));
+    } catch {
+      // Storage is full or blocked. The demo still works, it just starts over on refresh.
+    }
+  }, [preview, items, contacts, spaces]);
+  const reset = () => {
+    setItems(demoItems);
+    setContacts(demoContacts);
+    setSpaces(demoSpaces);
+    go('home');
+    setNotice('The demo is back to how it started.');
+  };
   const closeMenu = useCallback(() => setMenu(null), []);
   const closePanel = useCallback(() => setPanel(null), []);
 
@@ -190,21 +260,45 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
     setPanel(null);
   };
   const update = (ids: string[], change: Partial<DemoItem>, text: string) => {
+    const before = items;
     setItems((current) => current.map((item) => (ids.includes(item.id) ? { ...item, ...change } : item)));
     setSelected([]);
-    setNotice(text);
+    setNotice(text, () => setItems(before));
   };
 
-  const pickFile = (handler: (file: File) => void) => {
+  const pickFiles = (handler: (files: File[]) => void) => {
     onPicked.current = handler;
     picker.current?.click();
   };
   const upload = () =>
-    pickFile((file) => {
-      const item = { id: crypto.randomUUID(), name: file.name, size: file.size, age: 0, activity: 'Created', parent: folder ?? undefined, file };
-      setItems((current) => [item, ...current]);
-      setNotice(`Added ${file.name}. The file stayed on your device.`);
+    pickFiles((files) => {
+      const what = files.length === 1 ? files[0].name : `${files.length} files`;
+      const parent = folder ?? undefined;
+      let done = 0;
+      setNotice('');
+      setAdding({ text: `Adding ${what}`, done });
+      const timer = setInterval(() => {
+        done += 20;
+        if (done < 100) return setAdding({ text: `Adding ${what}`, done });
+        clearInterval(timer);
+        setAdding(null);
+        setItems((current) => [
+          ...files.map((file) => ({ id: crypto.randomUUID(), name: file.name, size: file.size, age: 0, activity: 'Created', parent, file })),
+          ...current,
+        ]);
+        setNotice(`Added ${what} to ${parent ?? 'My Vault'}.`);
+      }, 180);
     });
+  const open = (item: DemoItem) => {
+    const { type, size, owner } = toRow(item);
+    setOpened({ name: item.name, details: `${type} • ${size} • ${item.from ? `Shared by ${owner}` : 'Owned by me'}`, sample: item.sample, file: item.file });
+    setItems((current) => current.map((other) => (other.id === item.id ? { ...other, seen: true } : other)));
+  };
+  const downloadFile = (file: { name: string; sample?: string; file?: File }) =>
+    saveFile(file.name, SAMPLES[file.sample ?? ''], file.file).then(
+      (name) => setNotice(name ? `Downloaded ${name}.` : `${file.name} can be opened here, but not downloaded in the demo.`),
+      () => setNotice(`${file.name} could not be downloaded.`)
+    );
   const createFolder = () =>
     setPrompt({
       title: 'Create New folder',
@@ -234,8 +328,8 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
   const space = spaces.find((s) => s.id === spaceId);
 
   const row = (item: DemoItem) => ({
-    ...toRow(item),
-    onOpen: item.folder && !item.trashed ? () => go('vault', item.name) : undefined,
+    ...toRow(item, items),
+    onOpen: item.trashed ? undefined : item.folder ? () => go('vault', item.name) : () => open(item),
     onMenu: (event: React.MouseEvent) => {
       const box = event.currentTarget.getBoundingClientRect();
       setMenu({ item, top: box.bottom, left: box.right });
@@ -266,14 +360,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
     const download = {
       icon: Download01Icon,
       label: 'Download',
-      onSelect: () => {
-        if (!item.file) return setNotice('Sample files have no content to download. Upload one of yours to try it.');
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(item.file);
-        link.download = item.name;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      },
+      onSelect: () => void downloadFile(item),
     };
     if (item.from) return [download, favorite, info];
     return [
@@ -288,8 +375,9 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
             icon: UserAdd01Icon,
             label: 'Name or wallet address',
             action: 'Share',
+            suggestions: contacts.map((contact) => contact.name),
             onSubmit: (who) =>
-              update([item.id], { sharedWith: [...new Set([...(item.sharedWith ?? []), who])] }, `${item.name} is now shared with ${who} in this demo.`),
+              update([item.id], { sharedWith: [...new Set([...(item.sharedWith ?? []), who])] }, `${item.name} is now shared with ${who}.`),
           }),
       },
       {
@@ -349,9 +437,12 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
     setSpaces((current) => current.map((s) => (s.id === spaceId ? { ...s, columns: change(s.columns) } : s)));
 
   return (
-    <div className={`flex flex-col bg-card lg:bg-background ${className}`}>
+    <div className={`relative flex flex-col bg-card lg:bg-background ${className}`}>
       <p className="shrink-0 bg-primary/10 text-primary-text text-center text-xs px-4 py-1.5">
-        <strong className="font-semibold">Demo.</strong> Sample data. Nothing is uploaded or saved.
+        <strong className="font-semibold">Demo</strong> with sample files. <span className="max-sm:hidden">Nothing leaves your browser.</span>{' '}
+        <button onClick={reset} className="underline cursor-pointer">
+          Start over
+        </button>
       </p>
       <div className="flex flex-1 min-h-0">
         <Sidebar<Section>
@@ -388,20 +479,17 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
             <input
               ref={picker}
               type="file"
+              multiple
               aria-label="Upload a file"
               className="hidden"
               onChange={(event) => {
-                const file = event.target.files?.[0];
+                const files = [...(event.target.files ?? [])];
                 event.target.value = '';
-                if (file) onPicked.current(file);
+                if (files.length) onPicked.current(files);
               }}
             />
 
-            <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-1 lg:pt-5 tall:pt-7 pb-28 sm:pb-14 space-y-8 tall:lg:space-y-10">
-              <p role="status" className={notice ? 'text-sm text-primary-text break-words lg:-mt-8 lg:mb-6' : 'sr-only'}>
-                {notice}
-              </p>
-
+            <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-1 lg:pt-5 tall:lg:pt-7 pb-28 sm:pb-14 space-y-8 tall:lg:space-y-10">
               {section === 'home' && (
                 <>
                   <div className="hidden sm:grid grid-cols-2 md:grid-cols-5 gap-3 2xl:gap-6">
@@ -429,7 +517,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                       <FileList
                         view={view}
                         columns={COLUMNS.recent}
-                        rows={live.filter(matches).sort((a, b) => a.age - b.age).slice(0, 8).map(row)}
+                        rows={live.filter(matches).sort((a, b) => (a.seen ? 0 : a.age) - (b.seen ? 0 : b.age)).slice(0, 8).map(row)}
                       />
                     ) : (
                       <Empty title="No files match your search." />
@@ -504,7 +592,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                         icon: UserAdd01Icon,
                         label: 'Name or wallet address',
                         action: 'Share',
-                        onSubmit: (who) => setNotice(`${who} was invited to ${space.name} in this demo.`),
+                        onSubmit: (who) => setNotice(`${who} was invited to ${space.name}.`),
                       })
                     }
                     onDelete={() => {
@@ -522,8 +610,14 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                           updateSpace((columns) => (columns.some((c) => c.name === name) ? columns : [...columns, { name, files: [] }])),
                       })
                     }
+                    onOpenFile={(name) =>
+                      setOpened({ name, details: `${fileTypeLabel(name)} • In ${space.name}`, sample: name, file: spaceFiles.current.get(name) })
+                    }
                     onUpload={(name) =>
-                      pickFile((file) => updateSpace((columns) => columns.map((c) => (c.name === name ? { ...c, files: [...c.files, file.name] } : c))))
+                      pickFiles((files) => {
+                        files.forEach((file) => spaceFiles.current.set(file.name, file));
+                        updateSpace((columns) => columns.map((c) => (c.name === name ? { ...c, files: [...c.files, ...files.map((file) => file.name)] } : c)));
+                      })
                     }
                   />
                 ) : (
@@ -573,11 +667,12 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                                   title: 'Add Trusted Contact',
                                   icon: UserAdd01Icon,
                                   label: 'Name',
+                                  extra: 'Wallet address (optional)',
                                   action: 'Add',
-                                  onSubmit: (name) => {
+                                  onSubmit: (name, address) => {
                                     if (contacts.some((contact) => contact.name === name)) return setNotice(`${name} is already a contact.`);
-                                    setContacts((current) => [...current, { name, address: '0x0000…demo' }]);
-                                    setNotice(`${name} is now a trusted contact in this demo.`);
+                                    setContacts((current) => [...current, { name, address }]);
+                                    setNotice(`${name} is now a trusted contact.`);
                                   },
                                 })
                           }
@@ -604,14 +699,16 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
                               <span className="truncate">{contact.name}</span>
                             </p>
                             <p className="mt-6 flex items-center gap-2">
-                              <span className="flex-1 truncate" title={contact.address}>{`${contact.address.slice(0, 6)}…${contact.address.slice(-4)}`}</span>
-                              <button
+                              <span className="flex-1 truncate" title={contact.address || undefined}>
+                                {contact.address.length > 14 ? `${contact.address.slice(0, 6)}…${contact.address.slice(-4)}` : contact.address || 'No wallet address yet'}
+                              </span>
+                              {contact.address && <button
                                 aria-label={`Copy address of ${contact.name}`}
                                 onClick={() => navigator.clipboard.writeText(contact.address).then(() => setNotice('Address copied.'), () => {})}
                                 className="w-9 h-9 -mr-2 flexCenter cursor-pointer"
                               >
                                 <Icon icon={Copy01Icon} className="w-5 h-5" />
-                              </button>
+                              </button>}
                             </p>
                             <p className="mt-3 text-right">
                               <button
@@ -643,6 +740,41 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
         </div>
       </div>
 
+      <div role="status" className="absolute z-40 left-4 right-4 bottom-24 sm:left-auto sm:right-6 lg:bottom-6 flex justify-end pointer-events-none">
+        {(adding || toast) && (
+          <div className="pointer-events-auto max-sm:w-full sm:w-90 rounded-lg bg-[#1e1e1e] dark:bg-[#2b2b2b] text-white text-sm shadow-xl px-4 py-3">
+            <div className="flex items-start gap-4">
+              <p className="flex-1 min-w-0 break-words">{adding?.text ?? toast?.text}</p>
+              {adding
+                ? `${adding.done}%`
+                : toast?.undo && (
+                    <button
+                      onClick={() => {
+                        toast.undo?.();
+                        setToast(null);
+                      }}
+                      className="font-medium text-[#5bbcff] cursor-pointer"
+                    >
+                      Undo
+                    </button>
+                  )}
+            </div>
+            {adding && (
+              <div className="mt-2.5 h-1 rounded-full bg-white/20 overflow-hidden">
+                <div className="h-full bg-primary transition-[width]" style={{ width: `${adding.done}%` }} />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {opened && (
+        <FileViewer
+          open={{ ...opened, sample: SAMPLES[opened.sample ?? ''] }}
+          onDownload={() => void downloadFile(opened)}
+          onClose={() => setOpened(null)}
+        />
+      )}
       {menu && <ActionMenu at={menu} items={actions(menu.item)} onClose={closeMenu} />}
       {panel === 'account' && <ProfileMenu onGo={(next) => go(next)} onExit={() => navigate('/')} onClose={closePanel} />}
       {panel === 'notifications' && (
@@ -678,7 +810,7 @@ export const DemoApp: React.FC<{ className?: string }> = ({ className = 'h-dvh' 
             {(['name', 'type', 'size', 'owner', 'location', 'activity'] as const).map((field) => (
               <div key={field} className="contents">
                 <dt className="capitalize">{field}</dt>
-                <dd className="text-primary-text break-words">{toRow(dialog.item)[field]}</dd>
+                <dd className="text-primary-text break-words">{toRow(dialog.item, items)[field]}</dd>
               </div>
             ))}
           </dl>

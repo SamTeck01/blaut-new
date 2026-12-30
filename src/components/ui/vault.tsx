@@ -152,9 +152,16 @@ export interface FileRow {
   favorite?: boolean;
   /** Short extra line, such as who the file is shared with. */
   note?: string;
+  /** Picture shown in the grid instead of the file type icon. */
+  thumb?: string;
   onOpen?: () => void;
   onMenu?: (event: React.MouseEvent) => void;
 }
+
+/** Opens a row from anywhere on it, except its own buttons and checkbox. */
+const openFromRow = (row: FileRow) => (event: React.MouseEvent) => {
+  if (!(event.target as Element).closest('button, input')) row.onOpen?.();
+};
 
 interface Column {
   label: string;
@@ -237,9 +244,13 @@ const FileGrid: React.FC<{ rows: FileRow[] }> = ({ rows }) => (
     {rows.map((row) => (
       <li key={row.id} className="min-w-0">
         <div className="bg-background lg:bg-card rounded-xl rounded-bl-none p-2.5 lg:p-4 pb-0! relative">
-          <div className="h-21 lg:h-28 relative rounded-[5px] bg-card lg:bg-background flexCenter">
+          <div className={`h-21 lg:h-28 relative rounded-[5px] bg-card lg:bg-background flexCenter overflow-hidden ${row.onOpen ? 'cursor-pointer' : ''}`} onClick={openFromRow(row)}>
             {row.favorite && <Heart className="absolute top-2 right-2" />}
-            <TypeIcon name={row.name} folder={row.folder} className="w-9 h-9 lg:w-11 lg:h-11" />
+            {row.thumb ? (
+              <img src={row.thumb} alt="" className="w-full h-full object-cover" />
+            ) : (
+              <TypeIcon name={row.name} folder={row.folder} className="w-9 h-9 lg:w-11 lg:h-11" />
+            )}
           </div>
           <div className="flex items-center gap-1.5 text-sm lg:text-base text-primary-text min-h-11 lg:min-h-13">
             <span className="flex-1 min-w-0 flex items-center gap-1.5">
@@ -295,7 +306,8 @@ export const FileList: React.FC<{ rows: FileRow[]; view: ViewMode; columns?: Col
           <div
             role="row"
             key={row.id}
-            className={`${line} last:border-0 min-h-16 lg:min-h-14 text-sm text-primary-text ${selected ? 'bg-primary/10' : ''}`}
+            onClick={openFromRow(row)}
+            className={`${line} ${row.onOpen ? 'cursor-pointer hover:bg-primary/5' : ''} last:border-0 min-h-16 lg:min-h-14 text-sm text-primary-text ${selected ? 'bg-primary/10' : ''}`}
           >
             <div role="cell" className="flex items-center gap-3 lg:gap-2.5 min-w-0">
               {selection && (

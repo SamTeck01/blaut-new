@@ -44,7 +44,7 @@ const AppPreview = () => {
     >
       {scale > 0 && (
         <div style={large ? { width: app, transform: `scale(${scale})`, transformOrigin: '0 0' } : undefined}>
-          <DemoApp className={large ? 'h-[900px]' : 'h-[680px]'} />
+          <DemoApp preview className={large ? 'h-[900px]' : 'h-[680px]'} />
         </div>
       )}
     </div>

@@ -212,7 +212,7 @@ export const VaultUI: React.FC = () => {
     <>
       <Header title="My Vault" search={search} onSearchChange={setSearch} />
 
-      <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-2 lg:pt-5 tall:pt-7 pb-28 sm:pb-12">
+      <main className="px-4 sm:px-6 lg:px-10 2xl:px-16 pt-2 lg:pt-5 tall:lg:pt-7 pb-28 sm:pb-12">
         <div className="hidden sm:grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 2xl:gap-6 mb-8 tall:mb-10">
           <ActionTile kind="upload" label="Upload" onClick={() => setShowUploadModal(true)} />
           <ActionTile kind="create" label="Create" onClick={() => setShowCreateModal(true)} />

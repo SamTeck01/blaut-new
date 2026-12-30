@@ -105,7 +105,7 @@ export const ProfileMenu: React.FC<{ onGo: (section: Section) => void; onExit: (
     </button>
   );
   return (
-    <Popover label="Account menu" onClose={onClose} className="w-75 py-2.5 top-24 left-4 lg:left-auto lg:top-34 lg:right-10 xl:right-16 2xl:right-25">
+    <Popover label="Account menu" onClose={onClose} className="w-75 py-2.5 top-24 left-4 lg:left-auto lg:top-26 lg:right-10 2xl:right-16">
       <div className="flex items-center gap-2.5 px-5 py-2.5">
         <img src={ACCOUNT.avatar} alt="" className="w-10 h-10 rounded-lg" />
         <div className="flex-1 min-w-0">
@@ -151,10 +151,10 @@ export const ProfileMenu: React.FC<{ onGo: (section: Section) => void; onExit: (
 };
 
 const NOTICES: { icon: IconSvgElement; title: string; body: string; when: string; action?: string; go: Section; read?: boolean }[] = [
-  { icon: File01Icon, title: 'New File Uploaded', body: 'Medical summary.pdf was uploaded successfully.', when: '10 mins', action: 'View file', go: 'vault' },
-  { icon: Key02Icon, title: 'Access Granted', body: 'You granted access to wallet 0x8ba…A72.', when: '20 mins', action: 'Manage Access', go: 'emergency' },
-  { icon: SquareLock01Icon, title: 'Access Revoked', body: 'You revoked access for wallet 0x9BC…41a.', when: '1 day', action: 'Manage Access', go: 'emergency', read: true },
-  { icon: Alert02Icon, title: 'Security Alert', body: 'Failed login attempt detected for your wallet.', when: '2 days', go: 'settings', read: true },
+  { icon: File01Icon, title: 'New File Uploaded', body: 'Medical summary.pdf is in your vault.', when: '10 mins', action: 'View file', go: 'vault' },
+  { icon: Key02Icon, title: 'Access Granted', body: 'Ada can now open your emergency files.', when: '20 mins', action: 'Manage Access', go: 'emergency' },
+  { icon: SquareLock01Icon, title: 'Access Revoked', body: 'Dr. Bello can no longer open House lease.docx.', when: '1 day', action: 'Manage Access', go: 'emergency', read: true },
+  { icon: Alert02Icon, title: 'Security Alert', body: 'A sign-in from a new device was blocked.', when: '2 days', go: 'settings', read: true },
 ];
 
 export const Notifications: React.FC<{ allRead: boolean; onReadAll: () => void; onGo: (section: Section) => void; onClose: () => void }> = ({
@@ -166,7 +166,7 @@ export const Notifications: React.FC<{ allRead: boolean; onReadAll: () => void; 
   <Popover
     label="Notifications"
     onClose={onClose}
-    className="w-[min(25rem,calc(100vw-2rem))] top-24 right-4 lg:top-34 lg:right-10 xl:right-16 2xl:right-25"
+    className="w-[min(25rem,calc(100vw-2rem))] top-24 right-4 lg:top-26 lg:right-10 2xl:right-16"
   >
     <div className="flex items-center px-6 py-6 border-b border-border">
       <h2 className="flex-1 text-xl font-medium">Notifications</h2>
